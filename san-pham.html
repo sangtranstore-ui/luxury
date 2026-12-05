@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Danh Sách Sản Phẩm | LUXURY STORE</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="icon/favicon.png">
+  <style>
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      background: var(--bg-light);
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+    }
+    .filter-bar input,
+    .filter-bar select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      font-size: 0.92rem;
+    }
+    .result-meta {
+      margin-bottom: 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .product-link { text-decoration: none; color: inherit; display: block; }
+    .empty-state { text-align: center; padding: 36px; color: var(--text-muted); grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="logo" id="store-logo">LUXURY STORE</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Trang chủ</a></li>
+      <li><a href="san-pham.html">Tất cả</a></li>
+      <li><a href="san-pham.html?cat=quan-ao">Quần áo</a></li>
+      <li><a href="san-pham.html?cat=giay-dep">Giày dép</a></li>
+      <li><a href="san-pham.html?cat=tui-xach">Túi xách</a></li>
+      <li><a href="san-pham.html?cat=nuoc-hoa">Nước hoa</a></li>
+      <li><a href="san-pham.html?cat=dong-ho">Đồng hồ</a></li>
+    </ul>
+    <a href="gio-hang.html" class="cart-btn" aria-label="Giỏ hàng">
+      <img src="icon/shopping.png" alt="Giỏ hàng" class="cart-icon">
+      <span class="cart-badge">0</span>
+    </a>
+  </header>
+
+  <main class="container">
+    <h1 class="section-title">Danh Sách Sản Phẩm</h1>
+
+    <div class="filter-bar">
+      <input type="text" id="search-input" placeholder="Tìm tên hoặc mã SP (VD: NH01)...">
+      <select id="category-select">
+        <option value="all">Tất cả danh mục</option>
+        <option value="quan-ao">Quần áo</option>
+        <option value="giay-dep">Giày dép</option>
+        <option value="tui-xach">Túi xách</option>
+        <option value="nuoc-hoa">Nước hoa</option>
+        <option value="dong-ho">Đồng hồ</option>
+        <option value="phu-kien">Phụ kiện khác</option>
+      </select>
+      <select id="price-select">
+        <option value="all">Mọi mức giá</option>
+        <option value="500000">Dưới 500.000₫</option>
+        <option value="1500000">Dưới 1.500.000₫</option>
+        <option value="3000000">Dưới 3.000.000₫</option>
+        <option value="10000000">Dưới 10.000.000₫</option>
+      </select>
+      <select id="sort-select">
+        <option value="newest">Mới nhất</option>
+        <option value="price-asc">Giá: Thấp đến Cao</option>
+        <option value="price-desc">Giá: Cao đến Thấp</option>
+      </select>
+    </div>
+
+    <div class="result-meta" id="result-count">Đang tải sản phẩm...</div>
+    <div class="product-grid" id="product-grid"></div>
+  </main>
+
+  <script src="js/cart.js"></script>
+  <script type="module">
+    import { db, formatVND } from './js/firebase-config.js';
+    import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { loadStoreHeaderData } from './js/store-header.js';
+
+    const searchInput = document.getElementById('search-input');
+    const categorySelect = document.getElementById('category-select');
+    const priceSelect = document.getElementById('price-select');
+    const sortSelect = document.getElementById('sort-select');
+    const gridEl = document.getElementById('product-grid');
+    const countEl = document.getElementById('result-count');
+
+    let products = [];
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialCat = (urlParams.get('cat') || '').trim();
+
+    function renderCard(p) {
+      const hasSale = p.originalPrice && Number(p.originalPrice) > Number(p.basePrice);
+      const saleBadge = hasSale ? `<span class="badge-sale">SALE</span>` : '';
+      const oldPriceHtml = hasSale ? `<span class="product-old-price">${formatVND(p.originalPrice)}</span>` : '';
+      const imgUrl = p.images?.[0] || 'https://via.placeholder.com/400x533?text=No+Image';
+
+      return `
+        <a href="chi-tiet.html?id=${p.id}" class="product-link">
+          <article class="product-card">
+            <div class="product-img-wrap">
+              ${saleBadge}
+              <img src="${imgUrl}" alt="${p.name}" loading="lazy">
+            </div>
+            <div class="product-info">
+              <div class="product-cat">${p.brand || p.category}</div>
+              <h3 class="product-name">${p.name}</h3>
+              <div class="product-price">${formatVND(p.basePrice)}${oldPriceHtml}</div>
+            </div>
+          </article>
+        </a>
+      `;
+    }
+
+    function applyFilters() {
+      const kw = searchInput.value.trim().toLowerCase();
+      const cat = categorySelect.value;
+      const maxPrice = priceSelect.value === 'all' ? Infinity : Number(priceSelect.value);
+      const sort = sortSelect.value;
+
+      let list = products.filter((p) => {
+        const matchCat = cat === 'all' || p.category === cat;
+        const matchPrice = Number(p.basePrice) <= maxPrice;
+        const matchKw = !kw
+          || (p.name || '').toLowerCase().includes(kw)
+          || (p.code || '').toLowerCase().includes(kw)
+          || (p.brand || '').toLowerCase().includes(kw);
+        return matchCat && matchPrice && matchKw;
+      });
+
+      if (sort === 'price-asc') {
+        list.sort((a, b) => Number(a.basePrice) - Number(b.basePrice));
+      } else if (sort === 'price-desc') {
+        list.sort((a, b) => Number(b.basePrice) - Number(a.basePrice));
+      } else {
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+
+      countEl.textContent = `Hiển thị ${list.length} sản phẩm`;
+      if (!list.length) {
+        gridEl.innerHTML = `<div class="empty-state">Không tìm thấy sản phẩm phù hợp với bộ lọc.</div>`;
+        return;
+      }
+      gridEl.innerHTML = list.map(renderCard).join('');
+    }
+
+    async function init() {
+      try {
+        const [{ categories, storeSettings }, prodSnap] = await Promise.all([
+          loadStoreHeaderData({ includeHomeLink: true, maxNavItems: 6 }),
+          getDocs(query(collection(db, 'fashion_products'), orderBy('createdAt', 'desc')))
+        ]);
+
+        if (storeSettings?.storeName) {
+          const cleanName = String(storeSettings.storeName).trim();
+          document.title = `Danh Sách Sản Phẩm | ${cleanName}`;
+        }
+
+        const prevSelected = categorySelect.value || 'all';
+        categorySelect.innerHTML = [
+          `<option value="all">Tất cả danh mục</option>`,
+          ...categories.map((c) => `<option value="${c.slug}">${c.name}</option>`)
+        ].join('');
+
+        if (initialCat && categories.some((c) => c.slug === initialCat)) {
+          categorySelect.value = initialCat;
+        } else if (categories.some((c) => c.slug === prevSelected)) {
+          categorySelect.value = prevSelected;
+        } else {
+          categorySelect.value = 'all';
+        }
+
+        products = prodSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        applyFilters();
+      } catch (err) {
+        console.error(err);
+        countEl.textContent = "Lỗi tải danh sách sản phẩm.";
+      }
+    }
+
+    [searchInput, categorySelect, priceSelect, sortSelect].forEach((el) => {
+      el.addEventListener('input', applyFilters);
+      el.addEventListener('change', applyFilters);
+    });
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản Trị Cửa Hàng | Luxury Store</title>
+  <link rel="icon" type="image/png" href="icon/favicon.png">
+  <style>
+    :root { --primary: #111; --accent: #c59d5f; --bg: #f4f4f6; --border: #ddd; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: #222; }
+
+    #login-screen { max-width: 400px; margin: 100px auto; background: #fff; padding: 32px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+    #login-screen h2 { text-align: center; margin-bottom: 20px; }
+
+    #admin-dashboard { display: none; max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; background: var(--primary); color: #fff; padding: 16px 24px; border-radius: 8px; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 18px; border: none; background: #fff; border-radius: 6px; cursor: pointer; font-weight: 600; color: #222; text-decoration: none; display: inline-flex; align-items: center; font-size: 0.9rem; }
+    .tab-btn.active { background: var(--accent); color: #fff; }
+
+    .card { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); margin-bottom: 24px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    label { font-size: 0.85rem; font-weight: 600; color: #444; }
+    input, select, textarea { padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.95rem; background: #fff; }
+
+    .btn { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.2s; font-size: 0.9rem; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; padding: 6px 12px; font-size: 0.85rem; }
+    .btn-edit { background: #2563eb; color: #fff; padding: 6px 12px; font-size: 0.85rem; }
+    .btn-outline { background: #fff; color: #222; border: 1px solid var(--border); }
+
+    .img-preview-list { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+    .img-preview-item { position: relative; width: 70px; height: 70px; border-radius: 6px; overflow: hidden; border: 1px solid #ccc; }
+    .img-preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .img-preview-item button { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.7); color: #fff; border: none; border-radius: 50%; width: 18px; height: 18px; cursor: pointer; font-size: 11px; }
+
+    .cat-list-manage { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin-top: 14px; }
+    .cat-manage-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #f9fafb; border: 1px solid var(--border); padding: 8px 12px; border-radius: 8px;
+    }
+    .cat-manage-meta { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .cat-manage-meta img { width: 38px; height: 46px; object-fit: cover; border-radius: 4px; background: #e5e7eb; flex-shrink: 0; }
+    .cat-manage-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-mini-edit { background: #2563eb; color: #fff; padding: 4px 9px; font-size: 0.78rem; border-radius: 4px; border: none; cursor: pointer; font-weight: 600; }
+    .btn-mini-del { background: #fee2e2; color: #b91c1c; padding: 4px 8px; font-size: 0.78rem; border-radius: 4px; border: none; cursor: pointer; font-weight: 700; }
+
+    .banner-preview-box {
+      margin-top: 10px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(120deg, #111111 0%, #2a241b 100%);
+      background-size: cover;
+      background-position: center;
+      color: #fff;
+      padding: 28px 18px;
+      text-align: center;
+    }
+
+    .qr-test-box {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .qr-test-box img {
+      width: 110px;
+      height: 110px;
+      object-fit: contain;
+      background: #fff;
+      padding: 4px;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+    th { background: #fafafa; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <div id="login-screen">
+    <h2>Đăng Nhập Quản Trị</h2>
+    <form id="login-form">
+      <div class="form-group">
+        <label>Email Admin</label>
+        <input type="email" id="admin-email" required placeholder="admin@gmail.com">
+      </div>
+      <div class="form-group">
+        <label>Mật khẩu</label>
+        <input type="password" id="admin-password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-dark" style="width:100%">Đăng Nhập</button>
+      <p id="login-error" style="color:red; font-size:0.85rem; margin-top:10px; text-align:center;"></p>
+    </form>
+  </div>
+
+  <div id="admin-dashboard">
+    <div class="topbar">
+      <h3 id="admin-topbar-title">LUXURY STORE - HỆ THỐNG QUẢN TRỊ</h3>
+      <div>
+        <a href="index.html" target="_blank" style="color:#c59d5f; margin-right:16px; text-decoration:none;">Xem Website ↗</a>
+        <button id="logout-btn" class="btn btn-danger">Đăng xuất</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-tab="products" onclick="switchTab('products', this)">📦 Sản Phẩm & Danh Mục</button>
+      <button type="button" class="tab-btn" data-tab="banner" onclick="switchTab('banner', this)">🎨 Banner & Cửa Hàng</button>
+      <button type="button" class="tab-btn" data-tab="orders" onclick="switchTab('orders', this)">🛒 Đơn Đặt Hàng (<span id="order-count">0</span>)</button>
+      <a href="don-hang.html" class="tab-btn">Quản Lý & In Đơn (A5)</a>
+      <a href="https://console.cloudinary.com/app/c-0545045d456a0938b557bb4ce78e19/assets/media_library/folders/d1228c9b480962b7a38278ba906a9c8912?view_mode=list" class="tab-btn">cloudinary Data ↗</a>
+      <a href="https://console.firebase.google.com/project/quan-ly-ban-hang-cfec8/firestore/databases/-default-/data/~2Ffashion_categories" target="_blank" rel="noopener" class="tab-btn">Firebase Data ↗</a>
+    </div>
+
+    <!-- TAB 1: SẢN PHẨM & DANH MỤC -->
+    <div id="tab-products">
+      <div class="card">
+        <h4 id="cat-form-title" style="margin-bottom:14px;">➕ Thêm Danh Mục Mới</h4>
+        <input type="hidden" id="editing-cat-slug">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Tên danh mục hiển thị *</label>
+            <input type="text" id="new-cat-name" placeholder="VD: Kính mát, Ví da, Áo khoác...">
+          </div>
+          <div class="form-group">
+            <label>Mã danh mục (tự tạo nếu để trống)</label>
+            <input type="text" id="new-cat-slug" placeholder="VD: kinh-mat (chữ thường, không dấu)">
+          </div>
+          <div class="form-group">
+            <label>Ảnh đại diện danh mục (tùy chọn)</label>
+            <input type="file" id="new-cat-file" accept="image/*">
+            <small id="new-cat-status" style="color:#2563eb;"></small>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <input type="text" id="new-cat-url" placeholder="Link ảnh danh mục (hoặc tải ảnh bên cạnh)" style="flex:1; min-width:240px;">
+          <button type="button" id="add-category-btn" class="btn btn-accent">+ Thêm Danh Mục</button>
+          <button type="button" id="cancel-cat-edit-btn" class="btn btn-outline" style="display:none;" onclick="resetCategoryForm()">Hủy Sửa</button>
+        </div>
+        <div class="cat-list-manage" id="existing-categories-list"></div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:14px;">🖼️ Ảnh Đại Diện Danh Mục (Trang Chủ)</h4>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Chọn danh mục</label>
+            <select id="cat-thumb-select"></select>
+          </div>
+          <div class="form-group">
+            <label>Đường dẫn ảnh danh mục (Cloudinary hoặc URL)</label>
+            <input type="text" id="cat-thumb-url" placeholder="https://res.cloudinary.com/... hoặc tải ảnh bên cạnh">
+          </div>
+          <div class="form-group">
+            <label>Hoặc tải ảnh thật lên Cloudinary</label>
+            <input type="file" id="cat-thumb-file" accept="image/*">
+            <small id="cat-thumb-status" style="color:#2563eb;"></small>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <div id="cat-thumb-preview"></div>
+          <button type="button" id="save-cat-thumb-btn" class="btn btn-dark">Lưu Ảnh Danh Mục</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 id="form-title" style="margin-bottom:16px;">+ Thêm Sản Phẩm Mới</h4>
+        <form id="product-form">
+          <input type="hidden" id="edit-doc-id">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Mã sản phẩm *</label>
+              <input type="text" id="p-code" required placeholder="VD: NH01, QA05">
+            </div>
+            <div class="form-group">
+              <label>Tên sản phẩm *</label>
+              <input type="text" id="p-name" required placeholder="VD: Nước hoa Bleu de Chanel">
+            </div>
+            <div class="form-group">
+              <label>Danh mục *</label>
+              <select id="p-category" required></select>
+            </div>
+            <div class="form-group">
+              <label>Thương hiệu</label>
+              <input type="text" id="p-brand" placeholder="VD: Chanel, Gucci, Zara...">
+            </div>
+            <div class="form-group">
+              <label>Giá bán mặc định (VNĐ) *</label>
+              <input type="number" id="p-price" required placeholder="VD: 1500000">
+            </div>
+            <div class="form-group">
+              <label>Giá gốc trước giảm (VNĐ)</label>
+              <input type="number" id="p-old-price" placeholder="VD: 1850000 (để trống nếu không giảm)">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Tên loại biến thể (nếu có)</label>
+              <input type="text" id="p-option-type" placeholder="VD: Size hoặc Dung tích">
+            </div>
+            <div class="form-group">
+              <label>Các lựa chọn & Giá riêng (cách nhau dấu phẩy)</label>
+              <input type="text" id="p-option-values" placeholder="VD: S, M, L hoặc 50ml:2500000, 100ml:3200000">
+            </div>
+            <div class="form-group">
+              <label>Màu sắc (cách nhau dấu phẩy)</label>
+              <input type="text" id="p-colors" placeholder="VD: Đen, Trắng, Nâu Bò">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Upload Ảnh Sản Phẩm (Tự động đẩy lên thư mục danh mục trên Cloudinary)</label>
+            <input type="file" id="p-image-upload" multiple accept="image/*">
+            <small id="upload-status" style="color: #2563eb;"></small>
+            <div class="img-preview-list" id="img-preview-list"></div>
+          </div>
+
+          <div class="form-group">
+            <label>Mô tả chi tiết sản phẩm</label>
+            <textarea id="p-desc" rows="3" placeholder="Chất liệu, xuất xứ, hướng dẫn bảo quản..."></textarea>
+          </div>
+
+          <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="p-featured"> Hiển thị ở mục Nổi Bật Trang Chủ
+            </label>
+            <button type="submit" class="btn btn-accent" id="save-btn">Lưu Sản Phẩm</button>
+            <button type="button" class="btn" id="cancel-edit-btn" style="display:none; background:#e5e5e5;" onclick="resetForm()">Hủy Sửa</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:10px; flex-wrap:wrap;">
+          <h4>Danh Sách Sản Phẩm Hiện Có</h4>
+          <input type="text" id="admin-search" placeholder="Tìm mã hoặc tên SP..." style="width:240px;">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ảnh</th>
+                <th>Mã</th>
+                <th>Tên Sản Phẩm</th>
+                <th>Danh Mục</th>
+                <th>Giá Bán</th>
+                <th>Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody id="product-list-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: BANNER & CỬA HÀNG -->
+    <div id="tab-banner" style="display:none;">
+      <div class="card">
+        <h4 style="margin-bottom:16px;">🎨 Cấu Hình Banner, Phiếu In & Tài Khoản Ngân Hàng QR</h4>
+        <form id="store-settings-form">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Tên cửa hàng *</label>
+              <input type="text" id="s-store-name" required placeholder="VD: LUXURY STORE">
+            </div>
+            <div class="form-group">
+              <label>Số điện thoại / Hotline</label>
+              <input type="text" id="s-phone" placeholder="VD: 0901 234 567">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Địa chỉ cửa hàng / kho xuất hàng (hiện trên phiếu in)</label>
+              <input type="text" id="s-address" placeholder="VD: 123 Nguyễn Trãi, Q.1, TP.HCM">
+            </div>
+            <div class="form-group">
+              <label>Lời cảm ơn / Ghi chú chân phiếu in A5</label>
+              <input type="text" id="s-invoice-note" placeholder="VD: Cảm ơn quý khách! Vui lòng kiểm tra hàng khi nhận.">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Dòng tiêu đề lớn trên banner (H1) *</label>
+              <input type="text" id="s-hero-title" required placeholder="VD: PHONG CÁCH TINH TẾ MỖI NGÀY">
+            </div>
+            <div class="form-group">
+              <label>Dòng mô tả ngắn trên banner</label>
+              <input type="text" id="s-hero-subtitle" placeholder="Tuyển chọn quần áo, giày dép, túi xách, nước hoa và đồng hồ chính hãng...">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Chữ nút chính (màu vàng)</label>
+              <input type="text" id="s-btn1-text" placeholder="Khám Phá Sản Phẩm">
+            </div>
+            <div class="form-group">
+              <label>Đường dẫn nút chính</label>
+              <input type="text" id="s-btn1-link" placeholder="san-pham.html">
+            </div>
+            <div class="form-group">
+              <label>Chữ nút phụ (viền vàng)</label>
+              <input type="text" id="s-btn2-text" placeholder="Bộ Sưu Tập Nước Hoa">
+            </div>
+            <div class="form-group">
+              <label>Đường dẫn nút phụ</label>
+              <input type="text" id="s-btn2-link" placeholder="san-pham.html?cat=nuoc-hoa">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Link ảnh nền banner (để trống = mặc định màu đen)</label>
+              <input type="text" id="s-banner-url" placeholder="https://res.cloudinary.com/... (để trống nếu dùng nền đen)">
+            </div>
+            <div class="form-group">
+              <label>Hoặc tải ảnh banner mới lên Cloudinary</label>
+              <input type="file" id="s-banner-file" accept="image/*">
+              <small id="banner-upload-status" style="color:#2563eb;"></small>
+            </div>
+          </div>
+
+          <hr style="margin: 18px 0; border: none; border-top: 1px solid #eee;">
+          <h4 style="margin-bottom:12px;">🏦 Tài Khoản Ngân Hàng Nhận Chuyển Khoản VietQR</h4>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Ngân hàng (mã VietQR)</label>
+              <select id="s-bank-id">
+                <option value="VCB">Vietcombank (VCB)</option>
+                <option value="TCB">Techcombank (TCB)</option>
+                <option value="MB">MB Bank (MB)</option>
+                <option value="ACB">ACB</option>
+                <option value="BIDV">BIDV</option>
+                <option value="ICB">VietinBank (ICB)</option>
+                <option value="VPB">VPBank (VPB)</option>
+                <option value="TPB">TPBank (TPB)</option>
+                <option value="STB">Sacombank (STB)</option>
+                <option value="VIB">VIB</option>
+                <option value="MSB">MSB</option>
+                <option value="HDB">HDBank (HDB)</option>
+                <option value="OCB">OCB</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Số tài khoản nhận tiền</label>
+              <input type="text" id="s-account-no" placeholder="VD: 0123456789">
+            </div>
+            <div class="form-group">
+              <label>Tên chủ tài khoản (không dấu)</label>
+              <input type="text" id="s-account-name" placeholder="VD: NGUYEN VAN A">
+            </div>
+            <div class="form-group">
+              <label>Nội dung chuyển khoản mặc định</label>
+              <input type="text" id="s-qr-memo" placeholder="VD: THANH TOAN DON HANG">
+            </div>
+          </div>
+
+          <div class="qr-test-box" id="qr-test-box" style="display:none;">
+            <img id="qr-preview-img" src="" alt="Mã VietQR mẫu">
+            <div style="font-size:0.86rem; color:#374151;">
+              <div><strong>Xem trước mã VietQR nhận tiền:</strong></div>
+              <div id="qr-preview-info" style="margin-top:4px;"></div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:14px;">
+            <label>Xem trước nhanh banner trang chủ</label>
+            <div class="banner-preview-box" id="banner-preview-box">
+              <div id="preview-badge" style="font-size:0.82rem; color:#e5c38a; margin-bottom:6px;"></div>
+              <div id="preview-h1" style="font-size:1.35rem; font-weight:700; margin-bottom:6px;">PHONG CÁCH TINH TẾ MỖI NGÀY</div>
+              <div id="preview-sub" style="font-size:0.9rem; color:#e5e7eb;"></div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;">
+            <button type="submit" class="btn btn-accent" id="save-settings-btn">Lưu Cấu Hình</button>
+            <button type="button" class="btn btn-outline" id="clear-banner-img-btn">Xóa Ảnh Banner (Về Nền Đen)</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 3: ĐƠN HÀNG -->
+    <div id="tab-orders" style="display:none;">
+      <div class="card">
+        <h4>Danh Sách Đơn Đặt Hàng</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ngày Đặt</th>
+                <th>Khách Hàng</th>
+                <th>Sản Phẩm Đặt</th>
+                <th>Tổng Tiền</th>
+                <th>Thanh Toán</th>
+                <th>Trạng Thái</th>
+              </tr>
+            </thead>
+            <tbody id="order-list-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { db, auth, CLOUDINARY_CONFIG, formatVND } from './js/firebase-config.js';
+    import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { collection, addDoc, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const DEFAULT_CATEGORIES = [
+      { slug: "quan-ao", name: "Quần áo" },
+      { slug: "giay-dep", name: "Giày dép" },
+      { slug: "tui-xach", name: "Túi xách" },
+      { slug: "nuoc-hoa", name: "Nước hoa" },
+      { slug: "dong-ho", name: "Đồng hồ" },
+      { slug: "phu-kien", name: "Phụ kiện khác" }
+    ];
+
+    const DEFAULT_SETTINGS = {
+      storeName: "LUXURY STORE",
+      phone: "",
+      address: "",
+      invoiceNote: "Cảm ơn quý khách đã mua sắm! Vui lòng kiểm tra hàng khi nhận.",
+      heroTitle: "PHONG CÁCH TINH TẾ MỖI NGÀY",
+      heroSubtitle: "Tuyển chọn quần áo, giày dép, túi xách, nước hoa và đồng hồ chính hãng với trải nghiệm mua sắm gọn nhẹ, nhanh chóng.",
+      btn1Text: "Khám Phá Sản Phẩm",
+      btn1Link: "san-pham.html",
+      btn2Text: "Bộ Sưu Tập Nước Hoa",
+      btn2Link: "san-pham.html?cat=nuoc-hoa",
+      bannerImage: "",
+      bankId: "VCB",
+      accountNo: "",
+      accountName: "",
+      qrMemo: "THANH TOAN DON HANG"
+    };
+
+    let categoriesList = DEFAULT_CATEGORIES.map((c) => ({ ...c, image: "" }));
+    let uploadedImages = [];
+    let allProducts = [];
+
+    function toSlug(str = "") {
+      return str
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/đ/g, "d")
+        .replace(/Đ/g, "d")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function escapeAttr(str = "") {
+      return String(str).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;");
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('admin-dashboard').style.display = 'block';
+        loadCategories();
+        loadStoreSettings();
+        loadProducts();
+        loadOrders();
+      } else {
+        document.getElementById('login-screen').style.display = 'block';
+        document.getElementById('admin-dashboard').style.display = 'none';
+      }
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value;
+      const pass = document.getElementById('admin-password').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        document.getElementById('login-error').textContent = "Sai email hoặc mật khẩu!";
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+
+    window.switchTab = (tab, btnEl) => {
+      document.querySelectorAll('.tabs .tab-btn[data-tab]').forEach((b) => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      document.getElementById('tab-products').style.display = tab === 'products' ? 'block' : 'none';
+      document.getElementById('tab-banner').style.display = tab === 'banner' ? 'block' : 'none';
+      document.getElementById('tab-orders').style.display = tab === 'orders' ? 'block' : 'none';
+    };
+
+    async function uploadFileToCloudinary(file, folder = '') {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('upload_preset', CLOUDINARY_CONFIG.uploadPreset);
+      if (folder) {
+        formData.append('folder', folder);
+      }
+      const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CONFIG.cloudName}/image/upload`, {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      return data.secure_url || '';
+    }
+
+    // QUẢN LÝ DANH MỤC (THÊM / SỬA / XÓA) & ẢNH ĐẠI DIỆN DANH MỤC
+    const editingCatSlugInput = document.getElementById('editing-cat-slug');
+    const catFormTitleEl = document.getElementById('cat-form-title');
+    const newCatNameInput = document.getElementById('new-cat-name');
+    const newCatSlugInput = document.getElementById('new-cat-slug');
+    const newCatFileInput = document.getElementById('new-cat-file');
+    const newCatUrlInput = document.getElementById('new-cat-url');
+    const newCatStatus = document.getElementById('new-cat-status');
+    const addCategoryBtn = document.getElementById('add-category-btn');
+    const cancelCatEditBtn = document.getElementById('cancel-cat-edit-btn');
+    const existingListEl = document.getElementById('existing-categories-list');
+
+    const catSelect = document.getElementById('cat-thumb-select');
+    const catUrlInput = document.getElementById('cat-thumb-url');
+    const catFileInput = document.getElementById('cat-thumb-file');
+    const catStatus = document.getElementById('cat-thumb-status');
+    const catPreview = document.getElementById('cat-thumb-preview');
+    const saveCatThumbBtn = document.getElementById('save-cat-thumb-btn');
+    const productCatSelect = document.getElementById('p-category');
+
+    function renderCategorySelectsAndList(preferredSlug = "") {
+      const currentThumbSlug = preferredSlug || catSelect.value || categoriesList[0]?.slug || "quan-ao";
+      const currentProdSlug = productCatSelect.value || categoriesList[0]?.slug || "quan-ao";
+
+      const optionsHtml = categoriesList.map((c) => `<option value="${escapeAttr(c.slug)}">${c.name}</option>`).join('');
+      catSelect.innerHTML = optionsHtml;
+      productCatSelect.innerHTML = optionsHtml;
+
+      catSelect.value = categoriesList.some((c) => c.slug === currentThumbSlug)
+        ? currentThumbSlug
+        : (categoriesList[0]?.slug || "");
+      productCatSelect.value = categoriesList.some((c) => c.slug === currentProdSlug)
+        ? currentProdSlug
+        : (categoriesList[0]?.slug || "");
+
+      existingListEl.innerHTML = categoriesList.map((c) => `
+        <div class="cat-manage-item">
+          <div class="cat-manage-meta">
+            ${c.image ? `<img src="${escapeAttr(c.image)}" alt="${escapeAttr(c.name)}">` : ''}
+            <div style="min-width:0;">
+              <div style="font-weight:700; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${c.name}</div>
+              <small style="color:#6b7280;">${c.slug}</small>
+            </div>
+          </div>
+          <div class="cat-manage-actions">
+            <button type="button" class="btn-mini-edit" onclick="startEditCategory('${escapeAttr(c.slug)}')">Sửa</button>
+            <button type="button" class="btn-mini-del" title="Xóa danh mục" onclick="removeCategory('${escapeAttr(c.slug)}')">Xóa</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadCategories(preferredSlug = "") {
+      try {
+        const snap = await getDocs(collection(db, 'fashion_categories'));
+        const mapBySlug = new Map();
+        DEFAULT_CATEGORIES.forEach((c) => mapBySlug.set(c.slug, { ...c, image: "" }));
+
+        snap.forEach((d) => {
+          const data = d.data();
+          const slug = (data.slug || d.id || '').trim();
+          if (!slug) return;
+          const prev = mapBySlug.get(slug) || { slug, name: slug, image: "" };
+          mapBySlug.set(slug, {
+            slug,
+            name: (data.name || prev.name).trim(),
+            image: (data.image || prev.image || "").trim()
+          });
+        });
+
+        categoriesList = Array.from(mapBySlug.values());
+        renderCategorySelectsAndList(preferredSlug);
+        await loadSelectedCategoryThumb();
+      } catch (err) {
+        console.error("Lỗi tải danh mục:", err);
+        renderCategorySelectsAndList(preferredSlug);
+      }
+    }
+
+    window.startEditCategory = (slug) => {
+      const cat = categoriesList.find((c) => c.slug === slug);
+      if (!cat) return;
+      editingCatSlugInput.value = cat.slug;
+      newCatNameInput.value = cat.name;
+      newCatSlugInput.value = cat.slug;
+      newCatSlugInput.dataset.manual = "1";
+      newCatUrlInput.value = cat.image || "";
+      newCatStatus.textContent = "";
+      catFormTitleEl.textContent = `✏️ Đang sửa danh mục: ${cat.name}`;
+      addCategoryBtn.textContent = "Lưu Thay Đổi Danh Mục";
+      cancelCatEditBtn.style.display = "inline-block";
+      newCatNameInput.focus();
+    };
+
+    window.resetCategoryForm = () => {
+      editingCatSlugInput.value = "";
+      newCatNameInput.value = "";
+      newCatSlugInput.value = "";
+      newCatSlugInput.dataset.manual = "";
+      newCatUrlInput.value = "";
+      newCatStatus.textContent = "";
+      catFormTitleEl.textContent = "➕ Thêm Danh Mục Mới";
+      addCategoryBtn.textContent = "+ Thêm Danh Mục";
+      cancelCatEditBtn.style.display = "none";
+    };
+
+    newCatNameInput.addEventListener('input', () => {
+      if (!editingCatSlugInput.value && !newCatSlugInput.dataset.manual) {
+        newCatSlugInput.value = toSlug(newCatNameInput.value);
+      }
+    });
+    newCatSlugInput.addEventListener('input', () => {
+      newCatSlugInput.dataset.manual = newCatSlugInput.value.trim() ? "1" : "";
+    });
+
+    newCatFileInput.addEventListener('change', async () => {
+      const file = newCatFileInput.files[0];
+      if (!file) return;
+      const slug = toSlug(newCatSlugInput.value || newCatNameInput.value || editingCatSlugInput.value) || 'general';
+      newCatStatus.textContent = `Đang tải ảnh vào luxury-store/categories/${slug}...`;
+      try {
+        const url = await uploadFileToCloudinary(file, `luxury-store/categories/${slug}`);
+        if (url) {
+          newCatUrlInput.value = url;
+          newCatStatus.textContent = "Tải ảnh hoàn tất!";
+        } else {
+          newCatStatus.textContent = "Lỗi tải ảnh lên Cloudinary.";
+        }
+      } catch (err) {
+        console.error(err);
+        newCatStatus.textContent = "Không thể kết nối tới Cloudinary.";
+      }
+      newCatFileInput.value = "";
+    });
+
+    addCategoryBtn.addEventListener('click', async () => {
+      const oldSlug = editingCatSlugInput.value.trim();
+      const name = newCatNameInput.value.trim();
+      const slug = toSlug(newCatSlugInput.value || name);
+      const imageUrl = newCatUrlInput.value.trim();
+
+      if (!name || !slug) {
+        alert("Vui lòng nhập tên danh mục!");
+        return;
+      }
+
+      addCategoryBtn.disabled = true;
+      try {
+        const prevCat = oldSlug ? categoriesList.find((c) => c.slug === oldSlug) : null;
+        const targetSnap = await getDoc(doc(db, 'fashion_categories', slug));
+        const finalImage = imageUrl || (targetSnap.exists() ? (targetSnap.data().image || '') : '') || (prevCat?.image || '');
+
+        await setDoc(doc(db, 'fashion_categories', slug), {
+          slug,
+          name,
+          image: finalImage,
+          updatedAt: Date.now()
+        }, { merge: true });
+
+        if (oldSlug && oldSlug !== slug) {
+          await deleteDoc(doc(db, 'fashion_categories', oldSlug));
+        }
+
+        resetCategoryForm();
+        await loadCategories(slug);
+        alert(oldSlug ? `Đã cập nhật danh mục "${name}"!` : `Đã thêm danh mục "${name}"!`);
+      } catch (err) {
+        alert("Lỗi khi lưu danh mục: " + err.message);
+      } finally {
+        addCategoryBtn.disabled = false;
+      }
+    });
+
+    window.removeCategory = async (slug) => {
+      const cat = categoriesList.find((c) => c.slug === slug);
+      const label = cat ? `${cat.name} (${slug})` : slug;
+      if (!confirm(`Xóa danh mục "${label}"? Các sản phẩm cũ vẫn giữ nguyên dữ liệu.`)) return;
+      try {
+        await deleteDoc(doc(db, 'fashion_categories', slug));
+        if (editingCatSlugInput.value === slug) resetCategoryForm();
+        await loadCategories();
+        alert("Đã xóa danh mục!");
+      } catch (err) {
+        alert("Lỗi khi xóa danh mục: " + err.message);
+      }
+    };
+
+    function renderCatThumbPreview(url) {
+      const clean = (url || '').trim();
+      catPreview.innerHTML = clean
+        ? `<img src="${escapeAttr(clean)}" alt="Ảnh danh mục" style="width:72px; height:88px; object-fit:cover; border-radius:6px; border:1px solid #ddd;">`
+        : '';
+    }
+
+    async function loadSelectedCategoryThumb() {
+      const slug = catSelect.value;
+      if (!slug) return;
+      catStatus.textContent = '';
+      try {
+        const snap = await getDoc(doc(db, 'fashion_categories', slug));
+        const localCat = categoriesList.find((c) => c.slug === slug);
+        const url = snap.exists() ? (snap.data().image || '') : (localCat?.image || '');
+        catUrlInput.value = url;
+        renderCatThumbPreview(url);
+      } catch (err) {
+        console.error("Lỗi tải ảnh danh mục:", err);
+      }
+    }
+
+    catSelect.addEventListener('change', loadSelectedCategoryThumb);
+    catUrlInput.addEventListener('input', () => renderCatThumbPreview(catUrlInput.value));
+
+    catFileInput.addEventListener('change', async () => {
+      const file = catFileInput.files[0];
+      if (!file) return;
+      const slug = catSelect.value || 'general';
+      catStatus.textContent = `Đang tải ảnh vào luxury-store/categories/${slug}...`;
+      try {
+        const url = await uploadFileToCloudinary(file, `luxury-store/categories/${slug}`);
+        if (url) {
+          catUrlInput.value = url;
+          renderCatThumbPreview(url);
+          catStatus.textContent = "Tải ảnh danh mục hoàn tất!";
+        } else {
+          catStatus.textContent = "Lỗi tải ảnh lên Cloudinary.";
+        }
+      } catch (err) {
+        console.error(err);
+        catStatus.textContent = "Không thể kết nối tới Cloudinary.";
+      }
+      catFileInput.value = "";
+    });
+
+    saveCatThumbBtn.addEventListener('click', async () => {
+      const slug = catSelect.value;
+      const catObj = categoriesList.find((c) => c.slug === slug);
+      const imageUrl = catUrlInput.value.trim();
+      if (!imageUrl) {
+        alert("Vui lòng tải ảnh hoặc nhập đường dẫn ảnh danh mục!");
+        return;
+      }
+
+      saveCatThumbBtn.disabled = true;
+      try {
+        await setDoc(doc(db, 'fashion_categories', slug), {
+          slug,
+          name: catObj?.name || slug,
+          image: imageUrl,
+          updatedAt: Date.now()
+        }, { merge: true });
+        await loadCategories(slug);
+        alert("Đã lưu ảnh đại diện danh mục!");
+      } catch (err) {
+        alert("Lỗi khi lưu ảnh danh mục: " + err.message);
+      } finally {
+        saveCatThumbBtn.disabled = false;
+      }
+    });
+
+    // CẤU HÌNH BANNER, CỬA HÀNG & TÀI KHOẢN QR
+    const sStoreName = document.getElementById('s-store-name');
+    const sPhone = document.getElementById('s-phone');
+    const sAddress = document.getElementById('s-address');
+    const sInvoiceNote = document.getElementById('s-invoice-note');
+    const sHeroTitle = document.getElementById('s-hero-title');
+    const sHeroSubtitle = document.getElementById('s-hero-subtitle');
+    const sBtn1Text = document.getElementById('s-btn1-text');
+    const sBtn1Link = document.getElementById('s-btn1-link');
+    const sBtn2Text = document.getElementById('s-btn2-text');
+    const sBtn2Link = document.getElementById('s-btn2-link');
+    const sBannerUrl = document.getElementById('s-banner-url');
+    const sBannerFile = document.getElementById('s-banner-file');
+    const bannerUploadStatus = document.getElementById('banner-upload-status');
+
+    const sBankId = document.getElementById('s-bank-id');
+    const sAccountNo = document.getElementById('s-account-no');
+    const sAccountName = document.getElementById('s-account-name');
+    const sQrMemo = document.getElementById('s-qr-memo');
+
+    function updateBannerPreview() {
+      const imgUrl = sBannerUrl.value.trim();
+      const box = document.getElementById('banner-preview-box');
+      const store = sStoreName.value.trim() || DEFAULT_SETTINGS.storeName;
+      const phone = sPhone.value.trim();
+
+      if (imgUrl) {
+        box.style.backgroundImage = `linear-gradient(rgba(17, 17, 17, 0.58), rgba(17, 17, 17, 0.68)), url("${imgUrl}")`;
+      } else {
+        box.style.backgroundImage = `linear-gradient(120deg, #111111 0%, #2a241b 100%)`;
+      }
+
+      document.getElementById('preview-badge').textContent = phone ? `${store} • Hotline: ${phone}` : store;
+      document.getElementById('preview-h1').textContent = sHeroTitle.value.trim() || DEFAULT_SETTINGS.heroTitle;
+      document.getElementById('preview-sub').textContent = sHeroSubtitle.value.trim() || DEFAULT_SETTINGS.heroSubtitle;
+    }
+
+    function updateQrPreview() {
+      const bank = sBankId.value.trim();
+      const accNo = sAccountNo.value.trim();
+      const accName = sAccountName.value.trim().toUpperCase();
+      const memo = sQrMemo.value.trim() || "THANH TOAN DON HANG";
+      const box = document.getElementById('qr-test-box');
+
+      if (bank && accNo) {
+        document.getElementById('qr-preview-img').src =
+          `https://img.vietqr.io/image/${encodeURIComponent(bank)}-${encodeURIComponent(accNo)}-compact2.png?addInfo=${encodeURIComponent(memo)}&accountName=${encodeURIComponent(accName)}`;
+        document.getElementById('qr-preview-info').textContent =
+          `${bank} • STK: ${accNo}${accName ? ` • ${accName}` : ''} • ND: ${memo}`;
+        box.style.display = 'flex';
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    [sStoreName, sPhone, sHeroTitle, sHeroSubtitle, sBannerUrl].forEach((el) => {
+      el.addEventListener('input', updateBannerPreview);
+    });
+
+    [sBankId, sAccountNo, sAccountName, sQrMemo].forEach((el) => {
+      el.addEventListener('input', updateQrPreview);
+      el.addEventListener('change', updateQrPreview);
+    });
+
+    async function loadStoreSettings() {
+      try {
+        const snap = await getDoc(doc(db, 'fashion_store_settings', 'main'));
+        const cfg = { ...DEFAULT_SETTINGS, ...(snap.exists() ? snap.data() : {}) };
+        sStoreName.value = cfg.storeName;
+        sPhone.value = cfg.phone;
+        sAddress.value = cfg.address;
+        sInvoiceNote.value = cfg.invoiceNote;
+        sHeroTitle.value = cfg.heroTitle;
+        sHeroSubtitle.value = cfg.heroSubtitle;
+        sBtn1Text.value = cfg.btn1Text;
+        sBtn1Link.value = cfg.btn1Link;
+        sBtn2Text.value = cfg.btn2Text;
+        sBtn2Link.value = cfg.btn2Link;
+        sBannerUrl.value = cfg.bannerImage || '';
+        sBankId.value = cfg.bankId || 'VCB';
+        sAccountNo.value = cfg.accountNo || '';
+        sAccountName.value = cfg.accountName || '';
+        sQrMemo.value = cfg.qrMemo || 'THANH TOAN DON HANG';
+
+        document.getElementById('admin-topbar-title').textContent = `${cfg.storeName} - HỆ THỐNG QUẢN TRỊ`;
+        updateBannerPreview();
+        updateQrPreview();
+      } catch (err) {
+        console.error("Lỗi tải cấu hình cửa hàng:", err);
+        updateBannerPreview();
+        updateQrPreview();
+      }
+    }
+
+    sBannerFile.addEventListener('change', async () => {
+      const file = sBannerFile.files[0];
+      if (!file) return;
+      bannerUploadStatus.textContent = "Đang tải ảnh banner vào luxury-store/banner...";
+      try {
+        const url = await uploadFileToCloudinary(file, 'luxury-store/banner');
+        if (url) {
+          sBannerUrl.value = url;
+          updateBannerPreview();
+          bannerUploadStatus.textContent = "Tải ảnh banner hoàn tất! Nhớ bấm Lưu Cấu Hình.";
+        } else {
+          bannerUploadStatus.textContent = "Lỗi tải ảnh lên Cloudinary.";
+        }
+      } catch (err) {
+        console.error(err);
+        bannerUploadStatus.textContent = "Không thể kết nối tới Cloudinary.";
+      }
+      sBannerFile.value = "";
+    });
+
+    document.getElementById('clear-banner-img-btn').addEventListener('click', () => {
+      sBannerUrl.value = "";
+      bannerUploadStatus.textContent = "Đã xóa ảnh banner (sẽ dùng nền gradient đen mặc định sau khi lưu).";
+      updateBannerPreview();
+    });
+
+    document.getElementById('store-settings-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('save-settings-btn');
+      saveBtn.disabled = true;
+
+      const payload = {
+        storeName: sStoreName.value.trim() || DEFAULT_SETTINGS.storeName,
+        phone: sPhone.value.trim(),
+        address: sAddress.value.trim(),
+        invoiceNote: sInvoiceNote.value.trim(),
+        heroTitle: sHeroTitle.value.trim() || DEFAULT_SETTINGS.heroTitle,
+        heroSubtitle: sHeroSubtitle.value.trim() || DEFAULT_SETTINGS.heroSubtitle,
+        btn1Text: sBtn1Text.value.trim() || DEFAULT_SETTINGS.btn1Text,
+        btn1Link: sBtn1Link.value.trim() || DEFAULT_SETTINGS.btn1Link,
+        btn2Text: sBtn2Text.value.trim() || DEFAULT_SETTINGS.btn2Text,
+        btn2Link: sBtn2Link.value.trim() || DEFAULT_SETTINGS.btn2Link,
+        bannerImage: sBannerUrl.value.trim(),
+        bankId: sBankId.value.trim() || "VCB",
+        accountNo: sAccountNo.value.trim(),
+        accountName: sAccountName.value.trim().toUpperCase(),
+        qrMemo: sQrMemo.value.trim() || "THANH TOAN DON HANG",
+        updatedAt: Date.now()
+      };
+
+      try {
+        await setDoc(doc(db, 'fashion_store_settings', 'main'), payload, { merge: true });
+        document.getElementById('admin-topbar-title').textContent = `${payload.storeName} - HỆ THỐNG QUẢN TRỊ`;
+        alert("Đã lưu cấu hình Banner, Cửa Hàng & Ngân Hàng QR!");
+      } catch (err) {
+        alert("Lỗi khi lưu cấu hình: " + err.message);
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    // UPLOAD ẢNH SẢN PHẨM THEO DANH MỤC
+    document.getElementById('p-image-upload').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files);
+      if (!files.length) return;
+      const status = document.getElementById('upload-status');
+      const selectedCat = productCatSelect.value || 'chung';
+      const targetFolder = `luxury-store/products/${selectedCat}`;
+      status.textContent = `Đang tải lên ${files.length} ảnh vào thư mục ${targetFolder}...`;
+
+      for (const file of files) {
+        try {
+          const secureUrl = await uploadFileToCloudinary(file, targetFolder);
+          if (secureUrl) {
+            uploadedImages.push(secureUrl);
+            renderImagePreviews();
+          }
+        } catch (err) {
+          console.error("Lỗi upload:", err);
+        }
+      }
+      status.textContent = `Tải ảnh hoàn tất (${targetFolder})!`;
+      e.target.value = "";
+    });
+
+    function renderImagePreviews() {
+      const container = document.getElementById('img-preview-list');
+      container.innerHTML = uploadedImages.map((url, idx) => `
+        <div class="img-preview-item">
+          <img src="${url}">
+          <button type="button" onclick="removeImage(${idx})">×</button>
+        </div>
+      `).join('');
+    }
+    window.removeImage = (idx) => {
+      uploadedImages.splice(idx, 1);
+      renderImagePreviews();
+    };
+
+    function parseOptionValues(rawStr, defaultPrice) {
+      if (!rawStr.trim()) return [];
+      return rawStr.split(',').map((item) => {
+        const parts = item.trim().split(':');
+        return {
+          label: parts[0].trim(),
+          price: parts[1] ? Number(parts[1].trim()) : Number(defaultPrice),
+          inStock: true
+        };
+      });
+    }
+
+    // LƯU SẢN PHẨM
+    document.getElementById('product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const docId = document.getElementById('edit-doc-id').value;
+      const basePrice = Number(document.getElementById('p-price').value);
+      const oldPrice = Number(document.getElementById('p-old-price').value) || null;
+      const colorsRaw = document.getElementById('p-colors').value;
+
+      const productData = {
+        code: document.getElementById('p-code').value.trim().toUpperCase(),
+        name: document.getElementById('p-name').value.trim(),
+        category: productCatSelect.value,
+        brand: document.getElementById('p-brand').value.trim(),
+        basePrice,
+        originalPrice: oldPrice,
+        options: {
+          type: document.getElementById('p-option-type').value.trim(),
+          values: parseOptionValues(document.getElementById('p-option-values').value, basePrice)
+        },
+        colors: colorsRaw ? colorsRaw.split(',').map((c) => c.trim()).filter(Boolean) : [],
+        images: uploadedImages,
+        description: document.getElementById('p-desc').value.trim(),
+        isFeatured: document.getElementById('p-featured').checked,
+        updatedAt: Date.now()
+      };
+
+      try {
+        if (docId) {
+          await updateDoc(doc(db, 'fashion_products', docId), productData);
+          alert("Đã cập nhật sản phẩm!");
+        } else {
+          productData.createdAt = Date.now();
+          await addDoc(collection(db, 'fashion_products'), productData);
+          alert("Đã thêm sản phẩm mới!");
+        }
+        resetForm();
+        loadProducts();
+      } catch (err) {
+        alert("Lỗi khi lưu: " + err.message);
+      }
+    });
+
+    async function loadProducts() {
+      const q = query(collection(db, 'fashion_products'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      allProducts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderProducts(allProducts);
+    }
+
+    function renderProducts(list) {
+      const tbody = document.getElementById('product-list-body');
+      tbody.innerHTML = list.map((p) => {
+        const catObj = categoriesList.find((c) => c.slug === p.category);
+        const catLabel = catObj ? catObj.name : p.category;
+        return `
+          <tr>
+            <td><img src="${p.images?.[0] || ''}" style="width:45px;height:45px;object-fit:cover;border-radius:4px;"></td>
+            <td><strong>${p.code}</strong></td>
+            <td>${p.name}</td>
+            <td>${catLabel}</td>
+            <td>${formatVND(p.basePrice)}</td>
+            <td>
+              <button class="btn btn-edit" onclick="editProduct('${p.id}')">Sửa</button>
+              <button class="btn btn-danger" onclick="deleteProduct('${p.id}')">Xóa</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('admin-search').addEventListener('input', (e) => {
+      const kw = e.target.value.toLowerCase();
+      renderProducts(allProducts.filter((p) => p.name.toLowerCase().includes(kw) || p.code.toLowerCase().includes(kw)));
+    });
+
+    window.editProduct = (id) => {
+      const p = allProducts.find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById('edit-doc-id').value = p.id;
+      document.getElementById('p-code').value = p.code;
+      document.getElementById('p-name').value = p.name;
+      if (!categoriesList.some((c) => c.slug === p.category) && p.category) {
+        categoriesList.push({ slug: p.category, name: p.category, image: "" });
+        renderCategorySelectsAndList();
+      }
+      productCatSelect.value = p.category;
+      document.getElementById('p-brand').value = p.brand || '';
+      document.getElementById('p-price').value = p.basePrice;
+      document.getElementById('p-old-price').value = p.originalPrice || '';
+      document.getElementById('p-option-type').value = p.options?.type || '';
+      document.getElementById('p-option-values').value = (p.options?.values || []).map((v) => `${v.label}:${v.price}`).join(', ');
+      document.getElementById('p-colors').value = (p.colors || []).join(', ');
+      document.getElementById('p-desc').value = p.description || '';
+      document.getElementById('p-featured').checked = !!p.isFeatured;
+
+      uploadedImages = [...(p.images || [])];
+      renderImagePreviews();
+
+      document.getElementById('form-title').textContent = `Đang sửa: ${p.name}`;
+      document.getElementById('save-btn').textContent = "Cập Nhật";
+      document.getElementById('cancel-edit-btn').style.display = "inline-block";
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.resetForm = () => {
+      document.getElementById('product-form').reset();
+      document.getElementById('edit-doc-id').value = '';
+      uploadedImages = [];
+      renderImagePreviews();
+      document.getElementById('form-title').textContent = "+ Thêm Sản Phẩm Mới";
+      document.getElementById('save-btn').textContent = "Lưu Sản Phẩm";
+      document.getElementById('cancel-edit-btn').style.display = "none";
+    };
+
+    window.deleteProduct = async (id) => {
+      if (!confirm("Bạn chắc chắn muốn xóa sản phẩm này?")) return;
+      await deleteDoc(doc(db, 'fashion_products', id));
+      loadProducts();
+    };
+
+    // QUẢN LÝ ĐƠN HÀNG
+    async function loadOrders() {
+      const q = query(collection(db, 'fashion_orders'), orderBy('createdAt', 'desc'));
+      const snap = await getDocs(q);
+      document.getElementById('order-count').textContent = snap.size;
+      const tbody = document.getElementById('order-list-body');
+
+      tbody.innerHTML = snap.docs.map((d) => {
+        const o = d.data();
+        const date = new Date(o.createdAt).toLocaleString('vi-VN');
+        const itemsHtml = (o.items || []).map((i) => `• ${i.name} (${i.variant || ''} ${i.color || ''}) x${i.qty}`).join('<br>');
+        return `
+          <tr>
+            <td>${date}</td>
+            <td><strong>${o.customerName}</strong><br>${o.phone}<br><small>${o.address}</small></td>
+            <td>${itemsHtml}</td>
+            <td><strong style="color:#c59d5f">${formatVND(o.totalAmount)}</strong></td>
+            <td>${o.paymentMethod === 'QR' ? 'Chuyển khoản QR' : 'COD (Nhận hàng)'}</td>
+            <td>
+              <select onchange="updateOrderStatus('${d.id}', this.value)" style="padding:6px;">
+                <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Chờ xác nhận</option>
+                <option value="shipping" ${o.status === 'shipping' ? 'selected' : ''}>Đang giao</option>
+                <option value="done" ${o.status === 'done' ? 'selected' : ''}>Hoàn tất</option>
+                <option value="cancel" ${o.status === 'cancel' ? 'selected' : ''}>Đã hủy</option>
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.updateOrderStatus = async (orderId, newStatus) => {
+      await updateDoc(doc(db, 'fashion_orders', orderId), { status: newStatus });
+      alert("Đã cập nhật trạng thái đơn hàng!");
+    };
+  </script>
+</body>
+</html>

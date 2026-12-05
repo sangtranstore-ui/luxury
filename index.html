@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUXURY STORE | Thời Trang & Phụ Kiện Cao Cấp</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" type="image/png" href="icon/favicon.png">
+  <style>
+    .hero {
+      background: linear-gradient(120deg, #111111 0%, #2a241b 100%);
+      background-size: cover;
+      background-position: center;
+      color: #055817;
+      padding: 64px 20px;
+      text-align: center;
+    }
+    .hero.has-banner-img {
+      background-image: linear-gradient(rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.68)), var(--hero-img);
+    }
+    .hero-phone {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(197, 157, 95, 0.5);
+      color: #f3d59b;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .hero h1 { font-size: clamp(1.8rem, 4vw, 3rem); letter-spacing: 2px; margin-bottom: 14px; }
+    .hero p { color: #011f0b; max-width: 620px; margin: 0 auto 24px; font-size: 1rem; }
+    .hero-actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .btn-outline-gold {
+      padding: 12px 22px; border: 1px solid var(--accent); color: var(--accent);
+      text-decoration: none; border-radius: var(--radius); font-weight: 600; transition: 0.2s;
+    }
+    .btn-outline-gold:hover { background: var(--accent); color: #fff; }
+    .btn-gold {
+      padding: 12px 24px; background: var(--accent); color: #fff;
+      text-decoration: none; border-radius: var(--radius); font-weight: 600; transition: 0.2s;
+    }
+    .btn-gold:hover { opacity: 0.92; }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+    .cat-card {
+      background: var(--bg-light); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; text-decoration: none; color: var(--primary);
+      font-weight: 600; transition: 0.2s; display: flex; flex-direction: column;
+    }
+    .cat-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .cat-thumb {
+      width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; background: #e5e7eb;
+    }
+    .cat-name {
+      padding: 12px 10px; text-align: center; font-size: 0.95rem;
+    }
+
+    .product-link { text-decoration: none; color: inherit; display: block; }
+    .empty-state { text-align: center; padding: 32px; color: var(--text-muted); grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="index.html" class="logo" id="store-logo">LUXURY STORE</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Trang chủ</a></li>
+      <li><a href="san-pham.html">Tất cả</a></li>
+      <li><a href="san-pham.html?cat=quan-ao">Quần áo</a></li>
+      <li><a href="san-pham.html?cat=giay-dep">Giày dép</a></li>
+      <li><a href="san-pham.html?cat=tui-xach">Túi xách</a></li>
+      <li><a href="san-pham.html?cat=nuoc-hoa">Nước hoa</a></li>
+      <li><a href="san-pham.html?cat=dong-ho">Đồng hồ</a></li>
+    </ul>
+
+    <a href="gio-hang.html" class="cart-btn" aria-label="Giỏ hàng">
+      <img src="icon/shopping.png" alt="Giỏ hàng" class="cart-icon">
+      <span class="cart-badge">0</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="admin.html" target="_blank" rel="noopener">Admin</a></li>
+    </ul>
+  </header>
+
+  <section class="hero" id="hero-banner">
+    <a href="#" class="hero-phone" id="hero-phone" style="display:none;"></a>
+    <h1 id="hero-title">PHONG CÁCH TINH TẾ MỖI NGÀY</h1>
+    <p id="hero-subtitle">Tuyển chọn quần áo, giày dép, túi xách, nước hoa và đồng hồ chính hãng với trải nghiệm mua sắm gọn nhẹ, nhanh chóng.</p>
+    <div class="hero-actions">
+      <a href="san-pham.html" class="btn-gold" id="hero-btn-1">Khám Phá Sản Phẩm</a>
+      <a href="san-pham.html?cat=nuoc-hoa" class="btn-outline-gold" id="hero-btn-2">Bộ Sưu Tập Nước Hoa</a>
+    </div>
+  </section>
+
+  <main class="container">
+    <h2 class="section-title">Danh Mục Sản Phẩm</h2>
+    <div class="cat-grid" id="home-categories">
+      <div class="empty-state">Đang tải danh mục...</div>
+    </div>
+
+    <h2 class="section-title">Sản Phẩm Nổi Bật</h2>
+    <div class="product-grid" id="featured-products">
+      <div class="empty-state">Đang tải sản phẩm từ hệ thống...</div>
+    </div>
+  </main>
+
+  <script src="js/cart.js"></script>
+  <script type="module">
+    import { db, formatVND } from './js/firebase-config.js';
+    import { collection, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { loadStoreHeaderData, FALLBACK_CATEGORY_IMAGE } from './js/store-header.js';
+
+    const container = document.getElementById('featured-products');
+    const catContainer = document.getElementById('home-categories');
+
+    function applyStoreSettings(cfg = {}) {
+      const storeName = (cfg.storeName || "LUXURY STORE").trim();
+      document.getElementById('store-logo').textContent = storeName;
+      document.title = `${storeName} | Thời Trang & Phụ Kiện Cao Cấp`;
+
+      const phoneEl = document.getElementById('hero-phone');
+      const phone = (cfg.phone || "").trim();
+      if (phone) {
+        const cleanTel = phone.replace(/[^\d+]/g, '');
+        phoneEl.textContent = `📞 ${phone}`;
+        phoneEl.href = `tel:${cleanTel}`;
+        phoneEl.style.display = 'inline-block';
+      } else {
+        phoneEl.style.display = 'none';
+      }
+
+      if (cfg.heroTitle) document.getElementById('hero-title').textContent = cfg.heroTitle;
+      if (cfg.heroSubtitle) document.getElementById('hero-subtitle').textContent = cfg.heroSubtitle;
+
+      const btn1 = document.getElementById('hero-btn-1');
+      if (cfg.btn1Text) btn1.textContent = cfg.btn1Text;
+      if (cfg.btn1Link) btn1.href = cfg.btn1Link;
+
+      const btn2 = document.getElementById('hero-btn-2');
+      if (cfg.btn2Text) btn2.textContent = cfg.btn2Text;
+      if (cfg.btn2Link) btn2.href = cfg.btn2Link;
+
+      const heroEl = document.getElementById('hero-banner');
+      const bannerImg = (cfg.bannerImage || "").trim();
+      if (bannerImg) {
+        heroEl.style.setProperty('--hero-img', `url("${bannerImg}")`);
+        heroEl.classList.add('has-banner-img');
+      } else {
+        heroEl.style.removeProperty('--hero-img');
+        heroEl.classList.remove('has-banner-img');
+      }
+    }
+
+    function renderCard(p) {
+      const hasSale = p.originalPrice && Number(p.originalPrice) > Number(p.basePrice);
+      const saleBadge = hasSale ? `<span class="badge-sale">SALE</span>` : '';
+      const oldPriceHtml = hasSale ? `<span class="product-old-price">${formatVND(p.originalPrice)}</span>` : '';
+      const imgUrl = p.images?.[0] || 'https://via.placeholder.com/400x533?text=No+Image';
+
+      return `
+        <a href="chi-tiet.html?id=${p.id}" class="product-link">
+          <article class="product-card">
+            <div class="product-img-wrap">
+              ${saleBadge}
+              <img src="${imgUrl}" alt="${p.name}" loading="lazy">
+            </div>
+            <div class="product-info">
+              <div class="product-cat">${p.brand || p.category}</div>
+              <h3 class="product-name">${p.name}</h3>
+              <div class="product-price">${formatVND(p.basePrice)}${oldPriceHtml}</div>
+            </div>
+          </article>
+        </a>
+      `;
+    }
+
+    async function loadHomeData() {
+      try {
+        const [{ categories, storeSettings }, qSnap] = await Promise.all([
+          loadStoreHeaderData({ includeHomeLink: true, maxNavItems: 6 }),
+          getDocs(query(collection(db, 'fashion_products'), orderBy('createdAt', 'desc'), limit(40)))
+        ]);
+
+        if (storeSettings) {
+          applyStoreSettings(storeSettings);
+        }
+
+        if (catContainer) {
+          catContainer.innerHTML = categories.map((cat) => `
+            <a href="san-pham.html?cat=${encodeURIComponent(cat.slug)}" class="cat-card">
+              <img class="cat-thumb" src="${cat.image || FALLBACK_CATEGORY_IMAGE}" alt="${cat.name}" loading="lazy">
+              <span class="cat-name">${cat.name}</span>
+            </a>
+          `).join('');
+        }
+
+        const all = qSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        if (!all.length) {
+          container.innerHTML = `<div class="empty-state">Chưa có sản phẩm nào. Hãy vào trang Quản trị để thêm sản phẩm đầu tiên.</div>`;
+          return;
+        }
+
+        const featured = all.filter((item) => item.isFeatured);
+        const displayList = (featured.length ? featured : all).slice(0, 8);
+        container.innerHTML = displayList.map(renderCard).join('');
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = `<div class="empty-state">Không thể tải sản phẩm lúc này.</div>`;
+      }
+    }
+
+    loadHomeData();
+  </script>
+</body>
+</html>

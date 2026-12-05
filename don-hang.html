@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản Lý & In Đơn Hàng | LUXURY STORE</title>
+  <link rel="icon" type="image/png" href="icon/favicon.png">
+  <style>
+    :root {
+      --primary: #111111;
+      --accent: #c59d5f;
+      --bg: #f4f4f6;
+      --border: #dddddd;
+      --text: #222222;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    /* Đăng nhập */
+    #login-screen {
+      max-width: 400px;
+      margin: 90px auto;
+      background: #fff;
+      padding: 32px;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    #login-screen h2 { text-align: center; margin-bottom: 20px; }
+
+    /* Layout quản lý đơn */
+    #orders-app { display: none; max-width: 1240px; margin: 0 auto; padding: 20px; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 24px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .topbar-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .topbar-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+    .topbar-links a:hover { text-decoration: underline; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: #fff;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-value { font-size: 1.35rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
+
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      margin-bottom: 20px;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    label { font-size: 0.85rem; font-weight: 600; color: #374151; }
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: opacity 0.2s, background 0.2s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-print { background: #1d4ed8; color: #fff; padding: 7px 12px; font-size: 0.82rem; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eeeeee; font-size: 0.88rem; vertical-align: top; }
+    th { background: #fafafa; font-weight: 700; color: #111827; white-space: nowrap; }
+
+    .item-line { margin-bottom: 4px; }
+    .item-line:last-child { margin-bottom: 0; }
+    .status-select { padding: 6px 8px; font-size: 0.85rem; border-radius: 5px; }
+
+    /* Khu vực phiếu in A5 dọc */
+    #print-sheet-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .print-sheet {
+      width: 148mm;
+      max-width: 100%;
+      margin: 0 auto;
+      background: #fff;
+      color: #111;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    }
+    .print-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #ccc;
+    }
+    .invoice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1.5px solid #111;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .invoice-header h2 { font-size: 1.05rem; letter-spacing: 1px; }
+    .invoice-header h3 { font-size: 0.9rem; }
+    .invoice-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+    }
+    .invoice-box {
+      border: 1px solid #d1d5db;
+      padding: 8px;
+      border-radius: 4px;
+      line-height: 1.35;
+    }
+    .invoice-table { margin-top: 0; }
+    .invoice-table th, .invoice-table td {
+      border: 1px solid #d1d5db;
+      padding: 5px 6px;
+      font-size: 0.76rem;
+      line-height: 1.3;
+    }
+    .invoice-total-box {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #111;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+
+    @page {
+      size: A5 portrait;
+      margin: 6mm;
+    }
+
+    @media print {
+      html, body {
+        width: 100%;
+        background: #fff !important;
+      }
+      #login-screen, #orders-app {
+        display: none !important;
+      }
+      #print-sheet-overlay {
+        display: block !important;
+        position: static;
+        background: none;
+        padding: 0;
+        overflow: visible;
+      }
+      .print-sheet {
+        width: 100%;
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .print-toolbar {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->
+  <div id="login-screen">
+    <h2>Đăng Nhập Quản Lý Đơn</h2>
+    <form id="login-form">
+      <div class="form-group">
+        <label for="admin-email">Email Admin</label>
+        <input type="email" id="admin-email" required placeholder="admin@gmail.com">
+      </div>
+      <div class="form-group">
+        <label for="admin-password">Mật khẩu</label>
+        <input type="password" id="admin-password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-dark" style="width:100%;">Đăng Nhập</button>
+      <p id="login-error" style="color:#dc2626; font-size:0.85rem; margin-top:10px; text-align:center;"></p>
+    </form>
+  </div>
+
+  <!-- GIAO DIỆN QUẢN LÝ ĐƠN HÀNG -->
+  <div id="orders-app">
+    <header class="topbar">
+      <div>
+        <h3>QUẢN LÝ & IN ĐƠN HÀNG</h3>
+        <small style="color:#d1d5db;">Theo dõi trạng thái đơn và in phiếu giao hàng A5 nhanh</small>
+      </div>
+      <div class="topbar-links">
+        <a href="admin.html">← Quản lý sản phẩm & banner</a>
+        <a href="index.html" target="_blank">Xem shop ↗</a>
+        <button type="button" id="refresh-btn" class="btn btn-accent">Tải lại</button>
+        <button type="button" id="logout-btn" class="btn btn-danger">Đăng xuất</button>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Tổng số đơn</div>
+        <div class="stat-value" id="stat-total-orders">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Chờ xác nhận</div>
+        <div class="stat-value" id="stat-pending-orders" style="color:#b45309;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Đang giao</div>
+        <div class="stat-value" id="stat-shipping-orders" style="color:#1d4ed8;">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Doanh thu (Hoàn tất / Đang giao)</div>
+        <div class="stat-value" id="stat-revenue" style="color:var(--accent);">0₫</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="filter-row">
+        <input type="text" id="search-order" placeholder="Tìm mã đơn, tên khách, SĐT, email...">
+        <select id="filter-status">
+          <option value="all">Tất cả trạng thái</option>
+          <option value="pending">Chờ xác nhận</option>
+          <option value="shipping">Đang giao</option>
+          <option value="done">Hoàn tất</option>
+          <option value="cancel">Đã hủy</option>
+        </select>
+        <select id="filter-payment">
+          <option value="all">Mọi hình thức thanh toán</option>
+          <option value="COD">COD (Nhận hàng)</option>
+          <option value="QR">Chuyển khoản QR</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã Đơn & Ngày</th>
+              <th>Người Nhận</th>
+              <th>Chi Tiết Sản Phẩm</th>
+              <th>Tổng Tiền</th>
+              <th>Thanh Toán</th>
+              <th>Trạng Thái</th>
+              <th>Thao Tác</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody">
+            <tr><td colspan="7" style="text-align:center; padding:24px; color:var(--muted);">Đang tải đơn hàng...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- KHUNG XEM TRƯỚC & IN PHIẾU ĐƠN HÀNG A5 -->
+  <div id="print-sheet-overlay" onclick="closePrintSheet(event)">
+    <div class="print-sheet" onclick="event.stopPropagation()">
+      <div class="print-toolbar">
+        <button type="button" class="btn btn-dark" onclick="window.print()">🖨️ In Ngay</button>
+        <button type="button" class="btn btn-danger" onclick="closePrintSheet()">Đóng</button>
+      </div>
+      <div id="print-sheet-content"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { db, auth, formatVND } from './js/firebase-config.js';
+    import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { collection, getDocs, getDoc, doc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const STATUS_LABELS = {
+      pending: "Chờ xác nhận",
+      shipping: "Đang giao",
+      done: "Hoàn tất",
+      cancel: "Đã hủy"
+    };
+
+    let shopInfo = {
+      name: "LUXURY STORE",
+      phone: "",
+      address: "",
+      invoiceNote: ""
+    };
+
+    let allOrders = [];
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('orders-app').style.display = 'block';
+        loadShopSettings();
+        loadOrders();
+      } else {
+        document.getElementById('login-screen').style.display = 'block';
+        document.getElementById('orders-app').style.display = 'none';
+      }
+    });
+
+    async function loadShopSettings() {
+      try {
+        const snap = await getDoc(doc(db, 'fashion_store_settings', 'main'));
+        if (snap.exists()) {
+          const data = snap.data();
+          shopInfo = {
+            name: (data.storeName || "LUXURY STORE").trim(),
+            phone: (data.phone || "").trim(),
+            address: (data.address || "").trim(),
+            invoiceNote: (data.invoiceNote || "").trim()
+          };
+          const titleEl = document.querySelector('.topbar h3');
+          if (titleEl) titleEl.textContent = `${shopInfo.name} - QUẢN LÝ & IN ĐƠN HÀNG`;
+        }
+      } catch (err) {
+        console.error("Không tải được cấu hình cửa hàng:", err);
+      }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch {
+        document.getElementById('login-error').textContent = "Email hoặc mật khẩu không đúng.";
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+    document.getElementById('refresh-btn').addEventListener('click', async () => {
+      await Promise.all([loadShopSettings(), loadOrders()]);
+    });
+
+    async function loadOrders() {
+      const tbody = document.getElementById('orders-tbody');
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--muted);">Đang tải danh sách đơn...</td></tr>`;
+
+      try {
+        const q = query(collection(db, 'fashion_orders'), orderBy('createdAt', 'desc'));
+        const snap = await getDocs(q);
+        allOrders = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        updateStats(allOrders);
+        renderOrders();
+      } catch (err) {
+        console.error(err);
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:#dc2626;">Không thể tải đơn hàng. Kiểm tra quyền truy cập Firestore.</td></tr>`;
+      }
+    }
+
+    function updateStats(orders) {
+      const pending = orders.filter((o) => o.status === 'pending').length;
+      const shipping = orders.filter((o) => o.status === 'shipping').length;
+      const revenue = orders
+        .filter((o) => o.status === 'shipping' || o.status === 'done')
+        .reduce((sum, o) => sum + Number(o.totalAmount || 0), 0);
+
+      document.getElementById('stat-total-orders').textContent = orders.length;
+      document.getElementById('stat-pending-orders').textContent = pending;
+      document.getElementById('stat-shipping-orders').textContent = shipping;
+      document.getElementById('stat-revenue').textContent = formatVND(revenue);
+    }
+
+    function renderOrders() {
+      const kw = document.getElementById('search-order').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('filter-status').value;
+      const paymentFilter = document.getElementById('filter-payment').value;
+      const tbody = document.getElementById('orders-tbody');
+
+      const filtered = allOrders.filter((o) => {
+        const shortCode = o.id.slice(0, 8).toLowerCase();
+        const matchStatus = statusFilter === 'all' || o.status === statusFilter;
+        const matchPayment = paymentFilter === 'all' || o.paymentMethod === paymentFilter;
+        const matchKw = !kw
+          || shortCode.includes(kw)
+          || (o.customerName || '').toLowerCase().includes(kw)
+          || (o.phone || '').toLowerCase().includes(kw)
+          || (o.customerEmail || '').toLowerCase().includes(kw);
+        return matchStatus && matchPayment && matchKw;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--muted);">Không có đơn hàng khớp bộ lọc.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((o) => {
+        const shortCode = `#${o.id.slice(0, 8).toUpperCase()}`;
+        const dateStr = o.createdAt ? new Date(o.createdAt).toLocaleString('vi-VN') : '';
+        const emailLine = o.customerEmail ? `<br><small style="color:#2563eb;">${o.customerEmail}</small>` : '';
+        const itemsHtml = (o.items || []).map((item) => {
+          const opts = [item.variant, item.color].filter(Boolean).join(' • ');
+          return `<div class="item-line">• <strong>${item.name}</strong>${opts ? ` (${opts})` : ''} × <strong>${item.qty}</strong></div>`;
+        }).join('');
+
+        return `
+          <tr>
+            <td><strong>${shortCode}</strong><br><small style="color:var(--muted);">${dateStr}</small></td>
+            <td>
+              <strong>${o.customerName || ''}</strong><br>
+              <span>${o.phone || ''}</span>${emailLine}<br>
+              <small style="color:var(--muted);">${o.address || ''}</small>
+            </td>
+            <td>${itemsHtml}</td>
+            <td><strong style="color:var(--accent);">${formatVND(o.totalAmount)}</strong></td>
+            <td>${o.paymentMethod === 'QR' ? 'Chuyển khoản QR' : 'COD'}</td>
+            <td>
+              <select class="status-select" onchange="changeOrderStatus('${o.id}', this.value)">
+                <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Chờ xác nhận</option>
+                <option value="shipping" ${o.status === 'shipping' ? 'selected' : ''}>Đang giao</option>
+                <option value="done" ${o.status === 'done' ? 'selected' : ''}>Hoàn tất</option>
+                <option value="cancel" ${o.status === 'cancel' ? 'selected' : ''}>Đã hủy</option>
+              </select>
+            </td>
+            <td>
+              <div style="display:flex; flex-direction:column; gap:6px; align-items:flex-start;">
+                <button type="button" class="btn btn-print" onclick="openPrintSheet('${o.id}')">🖨️ In Đơn</button>
+                <button type="button" class="btn btn-danger" style="padding:6px 12px; font-size:0.8rem;" onclick="deleteOrder('${o.id}', '${shortCode}')">🗑️ Xóa Đơn</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.changeOrderStatus = async (orderId, nextStatus) => {
+      try {
+        await updateDoc(doc(db, 'fashion_orders', orderId), { status: nextStatus });
+        const target = allOrders.find((x) => x.id === orderId);
+        if (target) target.status = nextStatus;
+        updateStats(allOrders);
+      } catch (err) {
+        console.error(err);
+        alert("Cập nhật trạng thái thất bại. Vui lòng thử lại!");
+        loadOrders();
+      }
+    };
+
+    window.deleteOrder = async (orderId, shortCode) => {
+      const ok = confirm(`Bạn có chắc muốn xóa vĩnh viễn đơn hàng ${shortCode}? Hành động này không thể hoàn tác.`);
+      if (!ok) return;
+
+      try {
+        await deleteDoc(doc(db, 'fashion_orders', orderId));
+        allOrders = allOrders.filter((x) => x.id !== orderId);
+        updateStats(allOrders);
+        renderOrders();
+      } catch (err) {
+        console.error(err);
+        alert("Xóa đơn hàng thất bại. Vui lòng kiểm tra quyền truy cập Firestore!");
+      }
+    };
+
+    window.openPrintSheet = (orderId) => {
+      const order = allOrders.find((x) => x.id === orderId);
+      if (!order) return;
+
+      const shortCode = `#${order.id.slice(0, 8).toUpperCase()}`;
+      const dateStr = order.createdAt ? new Date(order.createdAt).toLocaleString('vi-VN') : '';
+      const paymentText = order.paymentMethod === 'QR' ? 'Chuyển khoản QR' : 'Thu hộ COD';
+      const statusText = STATUS_LABELS[order.status] || order.status;
+      const emailHtml = order.customerEmail ? `<div>Email: ${order.customerEmail}</div>` : '';
+      const noteHtml = shopInfo.invoiceNote
+        ? `<div style="margin-top:8px; padding-top:6px; border-top:1px dashed #9ca3af; font-size:0.74rem; color:#374151; text-align:center;">${shopInfo.invoiceNote}</div>`
+        : '';
+
+      const rowsHtml = (order.items || []).map((item, index) => {
+        const opts = [item.variant, item.color].filter(Boolean).join(' • ');
+        const lineTotal = Number(item.price || 0) * Number(item.qty || 0);
+        return `
+          <tr>
+            <td style="text-align:center;">${index + 1}</td>
+            <td>
+              <strong>${item.name}</strong>
+              ${item.code ? `<br><small>Mã SP: ${item.code}</small>` : ''}
+            </td>
+            <td>${opts || 'Tiêu chuẩn'}</td>
+            <td style="text-align:center;">${item.qty}</td>
+            <td style="text-align:right;">${formatVND(item.price)}</td>
+            <td style="text-align:right;"><strong>${formatVND(lineTotal)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('print-sheet-content').innerHTML = `
+        <div class="invoice-header">
+          <div>
+            <h2>${shopInfo.name}</h2>
+            ${shopInfo.address ? `<div style="font-size:0.74rem; color:#374151;">${shopInfo.address}</div>` : ''}
+            ${shopInfo.phone ? `<div style="font-size:0.74rem; color:#374151;">ĐT: ${shopInfo.phone}</div>` : ''}
+          </div>
+          <div style="text-align:right;">
+            <h3>PHIẾU GIAO HÀNG</h3>
+            <div style="font-size:0.8rem;">Mã: <strong>${shortCode}</strong></div>
+            <div style="font-size:0.72rem; color:#374151;">${dateStr}</div>
+            <div style="font-size:0.72rem; color:#374151;">TT: <strong>${statusText}</strong></div>
+          </div>
+        </div>
+
+        <div class="invoice-meta-grid">
+          <div class="invoice-box">
+            <div style="font-size:0.7rem; color:#6b7280; font-weight:700;">NGƯỜI GỬI</div>
+            <div><strong>${shopInfo.name}</strong></div>
+            ${shopInfo.phone ? `<div>ĐT: ${shopInfo.phone}</div>` : ''}
+            ${shopInfo.address ? `<div>${shopInfo.address}</div>` : ''}
+          </div>
+          <div class="invoice-box">
+            <div style="font-size:0.7rem; color:#6b7280; font-weight:700;">NGƯỜI NHẬN</div>
+            <div><strong>${order.customerName || ''}</strong> • <strong>${order.phone || ''}</strong></div>
+            ${emailHtml}
+            <div>${order.address || ''}</div>
+          </div>
+        </div>
+
+        <table class="invoice-table">
+          <thead>
+            <tr>
+              <th style="width:28px; text-align:center;">#</th>
+              <th>Sản phẩm</th>
+              <th>Phân loại</th>
+              <th style="width:34px; text-align:center;">SL</th>
+              <th style="width:76px; text-align:right;">Đơn giá</th>
+              <th style="width:82px; text-align:right;">Thành tiền</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+
+        <div class="invoice-total-box">
+          <span>TT: <strong>${paymentText}</strong></span>
+          <span>Tổng cộng: <strong style="font-size:0.98rem;">${formatVND(order.totalAmount)}</strong></span>
+        </div>
+        ${noteHtml}
+      `;
+
+      document.getElementById('print-sheet-overlay').style.display = 'block';
+    };
+
+    window.closePrintSheet = (event) => {
+      if (event && event.target.id !== 'print-sheet-overlay') return;
+      document.getElementById('print-sheet-overlay').style.display = 'none';
+    };
+
+    ['search-order', 'filter-status', 'filter-payment'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', renderOrders);
+      document.getElementById(id).addEventListener('change', renderOrders);
+    });
+  </script>
+</body>
+</html>
