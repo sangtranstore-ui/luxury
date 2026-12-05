@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Quản Lý & In Đơn Hàng | LUXURY STORE</title>
-  <link rel="icon" type="image/png" href="icon/favicon.png">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23111'/><text x='50' y='68' font-size='54' font-weight='bold' font-family='sans-serif' fill='%23c59d5f' text-anchor='middle'>TS</text></svg>">
   <style>
     :root {
       --primary: #111111;
@@ -70,6 +71,14 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
       margin-bottom: 20px;
     }
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
 
     .filter-row {
       display: grid;
@@ -102,11 +111,13 @@
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-print { background: #1d4ed8; color: #fff; padding: 7px 12px; font-size: 0.82rem; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 6px; }
     th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eeeeee; font-size: 0.88rem; vertical-align: top; }
     th { background: #fafafa; font-weight: 700; color: #111827; white-space: nowrap; }
+    tfoot td { background: #fafafa; font-weight: 700; border-top: 2px solid var(--border); }
 
     .item-line { margin-bottom: 4px; }
     .item-line:last-child { margin-bottom: 0; }
@@ -180,6 +191,43 @@
       align-items: center;
       font-size: 0.85rem;
     }
+    .btn-outline-gold:hover { background: var(--accent); color: #fff; }
+    .btn-gold {
+      padding: 12px 24px; background: var(--accent); color: #fff;
+      text-decoration: none; border-radius: var(--radius); font-weight: 600; transition: 0.2s;
+    }
+    .btn-gold:hover { opacity: 0.92; }
+    .btn-gold a {
+  color: #ffffff; /* Hoặc dùng: color: white; */
+  text-decoration: none; /* Tùy chọn: Bỏ dấu gạch chân mặc định của link */
+}
+
+/* Giữ nguyên màu trắng khi người dùng di chuột qua (hover) hoặc đã bấm vào (visited) */
+.btn-gold a:hover,
+.btn-gold a:visited {
+  color: #ffffff;
+}
+/* Tạo khung nút và bo tròn */
+.btn-gold {
+  display: inline-block; /* Giúp nút co giãn vừa vặn theo độ dài chữ */
+  background-color: #d4af37; /* Màu nền vàng (bạn có thể đổi mã màu tùy ý) */
+  padding: 6px 24px; /* Tạo khoảng cách đệm bên trong nút */
+  border-radius: 30px; /* Bo tròn hoàn toàn 2 đầu (đổi thành 8px nếu chỉ muốn bo nhẹ 4 góc) */
+}
+
+/* Chữ màu trắng bên trong */
+.btn-gold a {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.btn-gold a:hover,
+.btn-gold a:visited {
+  color: #ffffff;
+}
+
+
 
     @page {
       size: A5 portrait;
@@ -239,14 +287,19 @@
     <header class="topbar">
       <div>
         <h3>QUẢN LÝ & IN ĐƠN HÀNG</h3>
-        <small style="color:#d1d5db;">Theo dõi trạng thái đơn và in phiếu giao hàng A5 nhanh</small>
+        <small style="color:#d1d5db;">Theo dõi trạng thái đơn, kho doanh thu hoàn tất & in phiếu giao hàng</small>
       </div>
       <div class="topbar-links">
         <a href="admin.html">← Quản lý sản phẩm & banner</a>
+        <a href="https://console.firebase.google.com/project/quan-ly-ban-hang-cfec8/firestore/databases/-default-/data/~2Ffashion_revenue_ledger" target="_blank" rel="noopener">Kho Doanh Thu ↗</a>
         <a href="index.html" target="_blank">Xem shop ↗</a>
+
+      
         <button type="button" id="refresh-btn" class="btn btn-accent">Tải lại</button>
         <button type="button" id="logout-btn" class="btn btn-danger">Đăng xuất</button>
-      </div>
+        </div>
+        <div class="btn-gold"><a href="bao-cao-doanh-thu.html">Báo cáo doanh thu</a></div>
+       
     </header>
 
     <section class="stats-grid">
@@ -268,6 +321,42 @@
       </div>
     </section>
 
+    <!-- KHU VỰC TỔNG HỢP DOANH THU THEO TỪNG THÁNG (fashion_revenue_ledger) -->
+    <section class="card" id="monthly-revenue-section">
+      <div class="card-header-row">
+        <div>
+          <h4>📊 Tổng Hợp Doanh Thu Theo Từng Tháng (Kho Hoàn Tất)</h4>
+          <small style="color:var(--muted);">Tổng hợp từ <code>fashion_revenue_ledger</code> khi đơn chuyển sang Hoàn tất</small>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <select id="filter-revenue-month" aria-label="Lọc theo tháng">
+            <option value="all">Tất cả các tháng</option>
+          </select>
+          <span style="font-size:0.88rem; color:var(--muted);">Tổng kho: <strong id="ledger-total-amount" style="color:#15803d;">0₫</strong></span>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tháng</th>
+              <th style="text-align:center;">Số Đơn Hoàn Tất</th>
+              <th style="text-align:center;">Số Sản Phẩm</th>
+              <th style="text-align:right;">Tiền COD</th>
+              <th style="text-align:right;">Chuyển Khoản</th>
+              <th style="text-align:right;">Tổng Doanh Thu Tháng</th>
+              <th>Xem Đơn</th>
+            </tr>
+          </thead>
+          <tbody id="monthly-revenue-tbody">
+            <tr><td colspan="7" style="text-align:center; padding:20px; color:var(--muted);">Đang tổng hợp dữ liệu doanh thu...</td></tr>
+          </tbody>
+          <tfoot id="monthly-revenue-tfoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
     <section class="card">
       <div class="filter-row">
         <input type="text" id="search-order" placeholder="Tìm mã đơn, tên khách, SĐT, email...">
@@ -281,7 +370,7 @@
         <select id="filter-payment">
           <option value="all">Mọi hình thức thanh toán</option>
           <option value="COD">COD (Nhận hàng)</option>
-          <option value="QR">Chuyển khoản QR</option>
+          <option value="QR">Chuyển khoản</option>
         </select>
       </div>
 
@@ -321,6 +410,7 @@
     import { db, auth, formatVND } from './js/firebase-config.js';
     import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { collection, getDocs, getDoc, doc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { syncRevenueOnOrderStatus, REVENUE_COLLECTION } from './js/revenue-ledger.js';
 
     const STATUS_LABELS = {
       pending: "Chờ xác nhận",
@@ -337,6 +427,19 @@
     };
 
     let allOrders = [];
+    let ledgerRecords = [];
+
+    function getMonthKeyFromMs(ms) {
+      const d = new Date(Number(ms || Date.now()));
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function formatMonthLabel(monthKey) {
+      const [y, m] = String(monthKey).split('-');
+      return (y && m) ? `Tháng ${m}/${y}` : monthKey;
+    }
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
@@ -344,6 +447,7 @@
         document.getElementById('orders-app').style.display = 'block';
         loadShopSettings();
         loadOrders();
+        loadMonthlyRevenueLedger();
       } else {
         document.getElementById('login-screen').style.display = 'block';
         document.getElementById('orders-app').style.display = 'none';
@@ -382,8 +486,132 @@
 
     document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
     document.getElementById('refresh-btn').addEventListener('click', async () => {
-      await Promise.all([loadShopSettings(), loadOrders()]);
+      await Promise.all([loadShopSettings(), loadOrders(), loadMonthlyRevenueLedger()]);
     });
+
+    async function loadMonthlyRevenueLedger() {
+      const tbody = document.getElementById('monthly-revenue-tbody');
+      const tfoot = document.getElementById('monthly-revenue-tfoot');
+      try {
+        const snap = await getDocs(collection(db, REVENUE_COLLECTION));
+        ledgerRecords = snap.docs.map((d) => {
+          const data = d.data();
+          const completedAt = Number(data.completedAt || data.orderCreatedAt || Date.now());
+          const monthKey = (data.monthKey || getMonthKeyFromMs(completedAt)).trim();
+          const items = Array.isArray(data.items) ? data.items : [];
+          const computedQty = items.reduce((s, it) => s + Number(it.qty || 0), 0);
+          return {
+            id: d.id,
+            ...data,
+            monthKey,
+            amount: Number(data.amount || 0),
+            itemsCount: Number(data.itemsCount ?? computedQty),
+            paymentMethod: data.paymentMethod || 'COD'
+          };
+        });
+
+        const totalAll = ledgerRecords.reduce((sum, r) => sum + r.amount, 0);
+        document.getElementById('ledger-total-amount').textContent = formatVND(totalAll);
+
+        syncMonthFilterOptions();
+        renderMonthlyRevenueTable();
+      } catch (err) {
+        console.error("Lỗi tải kho doanh thu:", err);
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:#dc2626;">Không thể tải dữ liệu từ ${REVENUE_COLLECTION}.</td></tr>`;
+        tfoot.innerHTML = '';
+      }
+    }
+
+    function syncMonthFilterOptions() {
+      const selectEl = document.getElementById('filter-revenue-month');
+      const prevVal = selectEl.value || 'all';
+      const months = Array.from(new Set(ledgerRecords.map((r) => r.monthKey))).sort((a, b) => b.localeCompare(a));
+
+      selectEl.innerHTML = [
+        `<option value="all">Tất cả các tháng</option>`,
+        ...months.map((m) => `<option value="${m}">${formatMonthLabel(m)} (${m})</option>`)
+      ].join('');
+
+      selectEl.value = months.includes(prevVal) ? prevVal : 'all';
+    }
+
+    function renderMonthlyRevenueTable() {
+      const selectedMonth = document.getElementById('filter-revenue-month').value;
+      const tbody = document.getElementById('monthly-revenue-tbody');
+      const tfoot = document.getElementById('monthly-revenue-tfoot');
+
+      const mapByMonth = new Map();
+      ledgerRecords.forEach((rec) => {
+        if (selectedMonth !== 'all' && rec.monthKey !== selectedMonth) return;
+        const curr = mapByMonth.get(rec.monthKey) || {
+          monthKey: rec.monthKey,
+          ordersCount: 0,
+          itemsCount: 0,
+          codAmount: 0,
+          qrAmount: 0,
+          totalAmount: 0
+        };
+        curr.ordersCount += 1;
+        curr.itemsCount += Number(rec.itemsCount || 0);
+        if (rec.paymentMethod === 'QR') {
+          curr.qrAmount += Number(rec.amount || 0);
+        } else {
+          curr.codAmount += Number(rec.amount || 0);
+        }
+        curr.totalAmount += Number(rec.amount || 0);
+        mapByMonth.set(rec.monthKey, curr);
+      });
+
+      const rows = Array.from(mapByMonth.values()).sort((a, b) => b.monthKey.localeCompare(a.monthKey));
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--muted);">Chưa có đơn hàng Hoàn tất nào được ghi vào kho doanh thu.</td></tr>`;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r) => `
+        <tr>
+          <td><strong>${formatMonthLabel(r.monthKey)}</strong> <small style="color:var(--muted);">(${r.monthKey})</small></td>
+          <td style="text-align:center;"><strong>${r.ordersCount}</strong> đơn</td>
+          <td style="text-align:center;">${r.itemsCount}</td>
+          <td style="text-align:right;">${formatVND(r.codAmount)}</td>
+          <td style="text-align:right;">${formatVND(r.qrAmount)}</td>
+          <td style="text-align:right;"><strong style="color:#15803d;">${formatVND(r.totalAmount)}</strong></td>
+          <td>
+            <button type="button" class="btn btn-dark btn-sm" onclick="focusMonthOrders('${r.monthKey}')">Lọc đơn tháng</button>
+          </td>
+        </tr>
+      `).join('');
+
+      const sumOrders = rows.reduce((s, r) => s + r.ordersCount, 0);
+      const sumItems = rows.reduce((s, r) => s + r.itemsCount, 0);
+      const sumCod = rows.reduce((s, r) => s + r.codAmount, 0);
+      const sumQr = rows.reduce((s, r) => s + r.qrAmount, 0);
+      const sumTotal = rows.reduce((s, r) => s + r.totalAmount, 0);
+
+      tfoot.innerHTML = `
+        <tr>
+          <td>Tổng cộng (${rows.length} tháng)</td>
+          <td style="text-align:center;">${sumOrders} đơn</td>
+          <td style="text-align:center;">${sumItems}</td>
+          <td style="text-align:right;">${formatVND(sumCod)}</td>
+          <td style="text-align:right;">${formatVND(sumQr)}</td>
+          <td style="text-align:right; color:#15803d; font-size:0.95rem;">${formatVND(sumTotal)}</td>
+          <td></td>
+        </tr>
+      `;
+    }
+
+    window.focusMonthOrders = (monthKey) => {
+      document.getElementById('filter-status').value = 'done';
+      document.getElementById('search-order').value = '';
+      document.getElementById('filter-payment').value = 'all';
+      renderOrders(monthKey);
+      document.getElementById('orders-tbody').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    document.getElementById('filter-revenue-month').addEventListener('change', renderMonthlyRevenueTable);
 
     async function loadOrders() {
       const tbody = document.getElementById('orders-tbody');
@@ -414,7 +642,7 @@
       document.getElementById('stat-revenue').textContent = formatVND(revenue);
     }
 
-    function renderOrders() {
+    function renderOrders(restrictMonthKey = '') {
       const kw = document.getElementById('search-order').value.trim().toLowerCase();
       const statusFilter = document.getElementById('filter-status').value;
       const paymentFilter = document.getElementById('filter-payment').value;
@@ -424,12 +652,13 @@
         const shortCode = o.id.slice(0, 8).toLowerCase();
         const matchStatus = statusFilter === 'all' || o.status === statusFilter;
         const matchPayment = paymentFilter === 'all' || o.paymentMethod === paymentFilter;
+        const matchMonth = !restrictMonthKey || getMonthKeyFromMs(o.createdAt) === restrictMonthKey;
         const matchKw = !kw
           || shortCode.includes(kw)
           || (o.customerName || '').toLowerCase().includes(kw)
           || (o.phone || '').toLowerCase().includes(kw)
           || (o.customerEmail || '').toLowerCase().includes(kw);
-        return matchStatus && matchPayment && matchKw;
+        return matchStatus && matchPayment && matchMonth && matchKw;
       });
 
       if (!filtered.length) {
@@ -456,7 +685,7 @@
             </td>
             <td>${itemsHtml}</td>
             <td><strong style="color:var(--accent);">${formatVND(o.totalAmount)}</strong></td>
-            <td>${o.paymentMethod === 'QR' ? 'Chuyển khoản QR' : 'COD'}</td>
+            <td>${o.paymentMethod === 'QR' ? 'Chuyển khoản' : 'COD'}</td>
             <td>
               <select class="status-select" onchange="changeOrderStatus('${o.id}', this.value)">
                 <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Chờ xác nhận</option>
@@ -477,15 +706,20 @@
     }
 
     window.changeOrderStatus = async (orderId, nextStatus) => {
+      const target = allOrders.find((x) => x.id === orderId);
+      if (!target) return;
+
       try {
         await updateDoc(doc(db, 'fashion_orders', orderId), { status: nextStatus });
-        const target = allOrders.find((x) => x.id === orderId);
-        if (target) target.status = nextStatus;
+        await syncRevenueOnOrderStatus(target, nextStatus);
+        target.status = nextStatus;
         updateStats(allOrders);
+        await loadMonthlyRevenueLedger();
       } catch (err) {
         console.error(err);
-        alert("Cập nhật trạng thái thất bại. Vui lòng thử lại!");
+        alert("Cập nhật trạng thái hoặc kho doanh thu thất bại. Vui lòng thử lại!");
         loadOrders();
+        loadMonthlyRevenueLedger();
       }
     };
 
@@ -495,9 +729,11 @@
 
       try {
         await deleteDoc(doc(db, 'fashion_orders', orderId));
+        await syncRevenueOnOrderStatus({ id: orderId }, 'cancel');
         allOrders = allOrders.filter((x) => x.id !== orderId);
         updateStats(allOrders);
         renderOrders();
+        await loadMonthlyRevenueLedger();
       } catch (err) {
         console.error(err);
         alert("Xóa đơn hàng thất bại. Vui lòng kiểm tra quyền truy cập Firestore!");
@@ -510,7 +746,7 @@
 
       const shortCode = `#${order.id.slice(0, 8).toUpperCase()}`;
       const dateStr = order.createdAt ? new Date(order.createdAt).toLocaleString('vi-VN') : '';
-      const paymentText = order.paymentMethod === 'QR' ? 'Chuyển khoản QR' : 'Thu hộ COD';
+      const paymentText = order.paymentMethod === 'QR' ? 'Chuyển khoản' : 'Thu hộ COD';
       const statusText = STATUS_LABELS[order.status] || order.status;
       const emailHtml = order.customerEmail ? `<div>Email: ${order.customerEmail}</div>` : '';
       const noteHtml = shopInfo.invoiceNote
@@ -595,8 +831,8 @@
     };
 
     ['search-order', 'filter-status', 'filter-payment'].forEach((id) => {
-      document.getElementById(id).addEventListener('input', renderOrders);
-      document.getElementById(id).addEventListener('change', renderOrders);
+      document.getElementById(id).addEventListener('input', () => renderOrders());
+      document.getElementById(id).addEventListener('change', () => renderOrders());
     });
   </script>
 </body>

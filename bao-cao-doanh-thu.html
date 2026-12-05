@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Báo Cáo Doanh Thu Hàng Tháng | LUXURY STORE</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23111'/><text x='50' y='68' font-size='54' font-weight='bold' font-family='sans-serif' fill='%23c59d5f' text-anchor='middle'>TS</text></svg>">
+  <style>
+    :root {
+      --primary: #111111;
+      --accent: #c59d5f;
+      --bg: #f4f4f6;
+      --border: #dddddd;
+      --text: #222222;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    #login-screen {
+      max-width: 400px;
+      margin: 90px auto;
+      background: #fff;
+      padding: 32px;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    #login-screen h2 { text-align: center; margin-bottom: 20px; }
+
+    #report-app { display: none; max-width: 1240px; margin: 0 auto; padding: 20px; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--primary);
+      color: #fff;
+      padding: 16px 24px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .topbar-links { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .topbar-links a { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+    .topbar-links a:hover { text-decoration: underline; }
+
+    .btn {
+      padding: 9px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-print { background: #1d4ed8; color: #fff; }
+    .btn-sync { background: #0f766e; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: #fff;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-value { font-size: 1.3rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
+
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      margin-bottom: 20px;
+    }
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    label { font-size: 0.85rem; font-weight: 600; color: #374151; }
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: #fff;
+    }
+
+    .print-report-header {
+      display: none;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #111;
+    }
+    .print-report-header h2 { font-size: 1.2rem; letter-spacing: 0.5px; }
+    .print-report-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: #374151;
+      margin-top: 4px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eeeeee; font-size: 0.86rem; vertical-align: top; }
+    th { background: #fafafa; font-weight: 700; color: #111827; white-space: nowrap; }
+    tfoot td { background: #fafafa; font-weight: 700; border-top: 2px solid var(--border); }
+
+    .print-sign-grid {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.86rem;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
+    @media print {
+      html, body {
+        width: 100%;
+        background: #fff !important;
+      }
+      #login-screen, .topbar, .no-print {
+        display: none !important;
+      }
+      #report-app {
+        display: block !important;
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+      .card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        margin-bottom: 16px;
+      }
+      .stats-grid {
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .stat-card {
+        padding: 10px;
+      }
+      .stat-value {
+        font-size: 1.05rem;
+      }
+      th, td {
+        padding: 6px 8px;
+        font-size: 0.78rem;
+      }
+      .print-report-header {
+        display: block;
+      }
+      .print-sign-grid {
+        display: grid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="login-screen">
+    <h2>Đăng Nhập Báo Cáo Doanh Thu</h2>
+    <form id="login-form">
+      <div class="form-group">
+        <label for="admin-email">Email Admin</label>
+        <input type="email" id="admin-email" required placeholder="admin@gmail.com">
+      </div>
+      <div class="form-group">
+        <label for="admin-password">Mật khẩu</label>
+        <input type="password" id="admin-password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="btn btn-dark" style="width:100%;">Đăng Nhập</button>
+      <p id="login-error" style="color:#dc2626; font-size:0.85rem; margin-top:10px; text-align:center;"></p>
+    </form>
+  </div>
+
+  <div id="report-app">
+    <header class="topbar">
+      <div>
+        <h3 id="report-topbar-title">BÁO CÁO DOANH THU HÀNG THÁNG</h3>
+        <small style="color:#d1d5db;">Đồng bộ & xem chi tiết giao dịch từ kho hoàn tất fashion_revenue_ledger</small>
+      </div>
+      <div class="topbar-links">
+        <a href="don-hang.html">← Quản lý & in đơn hàng</a>
+        <a href="admin.html">Quản trị shop</a>
+        <button type="button" id="sync-done-orders-btn" class="btn btn-sync">Đồng bộ đơn Hoàn tất cũ</button>
+        <button type="button" id="refresh-btn" class="btn btn-accent">Tải lại</button>
+        <button type="button" id="print-a4-btn" class="btn btn-print">🖨️ In Báo Cáo</button>
+        <button type="button" id="logout-btn" class="btn btn-danger">Đăng xuất</button>
+      </div>
+    </header>
+
+    <section class="card no-print">
+      <div class="filter-row">
+        <div>
+          <label for="filter-month">Kỳ báo cáo (Tháng)</label>
+          <select id="filter-month" style="width:100%; margin-top:4px;">
+            <option value="all">Tất cả các tháng</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-payment">Hình thức thanh toán</label>
+          <select id="filter-payment" style="width:100%; margin-top:4px;">
+            <option value="all">Tất cả hình thức</option>
+            <option value="COD">COD (Nhận hàng)</option>
+            <option value="QR">Chuyển khoản</option>
+          </select>
+        </div>
+        <div>
+          <label for="search-ledger">Tìm mã đơn / khách / SĐT / món</label>
+          <input type="text" id="search-ledger" placeholder="VD: #OXYDHMCH, tên khách..." style="width:100%; margin-top:4px;">
+        </div>
+      </div>
+    </section>
+
+    <div class="print-report-header">
+      <h2 id="print-shop-name">LUXURY STORE — BÁO CÁO DOANH THU BÁN HÀNG</h2>
+      <div class="print-report-meta">
+        <span id="print-shop-contact"></span>
+        <span id="print-period-label">Kỳ báo cáo: Tất cả các tháng</span>
+        <span id="print-generated-at"></span>
+      </div>
+    </div>
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Đơn hoàn tất</div>
+        <div class="stat-value" id="sum-orders">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Sản phẩm đã giao</div>
+        <div class="stat-value" id="sum-items">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Doanh thu COD</div>
+        <div class="stat-value" id="sum-cod">0₫</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Doanh thu Chuyển khoản</div>
+        <div class="stat-value" id="sum-qr">0₫</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tổng doanh thu kỳ chọn</div>
+        <div class="stat-value" id="sum-total" style="color:#15803d;">0₫</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header-row">
+        <h4>Bảng Tổng Hợp Theo Tháng</h4>
+        <small class="no-print" style="color:var(--muted);">Bấm vào một tháng để lọc nhanh danh sách chi tiết bên dưới</small>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tháng</th>
+              <th style="text-align:center;">Số Đơn</th>
+              <th style="text-align:center;">Số SP</th>
+              <th style="text-align:right;">COD</th>
+              <th style="text-align:right;">Chuyển Khoản</th>
+              <th style="text-align:right;">Tổng Doanh Thu</th>
+            </tr>
+          </thead>
+          <tbody id="month-summary-tbody">
+            <tr><td colspan="6" style="text-align:center; padding:18px; color:var(--muted);">Đang tải dữ liệu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header-row">
+        <h4>Chi Tiết Các Đơn Hàng Hoàn Tất</h4>
+        <span id="detail-count-label" style="font-size:0.86rem; color:var(--muted);">0 giao dịch</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Mã Đơn</th>
+              <th>Ngày Hoàn Tất</th>
+              <th>Khách Hàng</th>
+              <th>Sản Phẩm</th>
+              <th>Thanh Toán</th>
+              <th style="text-align:right;">Thành Tiền</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-detail-tbody">
+            <tr><td colspan="7" style="text-align:center; padding:20px; color:var(--muted);">Đang tải chi tiết kho doanh thu...</td></tr>
+          </tbody>
+          <tfoot id="ledger-detail-tfoot"></tfoot>
+        </table>
+      </div>
+
+      <div class="print-sign-grid">
+        <div>
+          <div><strong>Người lập báo cáo</strong></div>
+          <div style="margin-top:52px; color:#555;">(Ký và ghi rõ họ tên)</div>
+        </div>
+        <div>
+          <div><strong>Chủ cửa hàng / Quản lý</strong></div>
+          <div style="margin-top:52px; color:#555;">(Ký và ghi rõ họ tên)</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { db, auth, formatVND } from './js/firebase-config.js';
+    import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { collection, getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { syncRevenueOnOrderStatus, REVENUE_COLLECTION } from './js/revenue-ledger.js';
+
+    let shopInfo = { name: "LUXURY STORE", phone: "", address: "" };
+    let records = [];
+
+    const monthSelect = document.getElementById('filter-month');
+    const paymentSelect = document.getElementById('filter-payment');
+    const searchInput = document.getElementById('search-ledger');
+
+    function monthKeyFromMs(ms) {
+      const d = new Date(Number(ms || Date.now()));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatMonthName(key) {
+      const [y, m] = String(key).split('-');
+      return (y && m) ? `Tháng ${m}/${y}` : key;
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('report-app').style.display = 'block';
+        loadShopInfo();
+        loadLedger();
+      } else {
+        document.getElementById('login-screen').style.display = 'block';
+        document.getElementById('report-app').style.display = 'none';
+      }
+    });
+
+    async function loadShopInfo() {
+      try {
+        const snap = await getDoc(doc(db, 'fashion_store_settings', 'main'));
+        if (snap.exists()) {
+          const d = snap.data();
+          shopInfo = {
+            name: (d.storeName || "LUXURY STORE").trim(),
+            phone: (d.phone || "").trim(),
+            address: (d.address || "").trim()
+          };
+          document.getElementById('report-topbar-title').textContent = `${shopInfo.name} — BÁO CÁO DOANH THU HÀNG THÁNG`;
+          document.getElementById('print-shop-name').textContent = `${shopInfo.name} — BÁO CÁO DOANH THU BÁN HÀNG`;
+          const contactParts = [shopInfo.address, shopInfo.phone ? `ĐT: ${shopInfo.phone}` : ''].filter(Boolean);
+          document.getElementById('print-shop-contact').textContent = contactParts.join(' • ');
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('admin-email').value.trim();
+      const password = document.getElementById('admin-password').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch {
+        document.getElementById('login-error').textContent = "Email hoặc mật khẩu không đúng.";
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+    document.getElementById('refresh-btn').addEventListener('click', async () => {
+      await Promise.all([loadShopInfo(), loadLedger()]);
+    });
+
+    document.getElementById('sync-done-orders-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('sync-done-orders-btn');
+      btn.disabled = true;
+      btn.textContent = "Đang đồng bộ...";
+      try {
+        const ordersSnap = await getDocs(collection(db, 'fashion_orders'));
+        const doneOrders = ordersSnap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .filter((o) => o.status === 'done');
+
+        for (const ord of doneOrders) {
+          await syncRevenueOnOrderStatus(ord, 'done');
+        }
+        await loadLedger();
+        alert(`Đã đồng bộ ${doneOrders.length} đơn Hoàn tất vào kho ${REVENUE_COLLECTION}!`);
+      } catch (err) {
+        console.error(err);
+        alert("Lỗi khi đồng bộ đơn cũ: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Đồng bộ đơn Hoàn tất cũ";
+      }
+    });
+
+    document.getElementById('print-a4-btn').addEventListener('click', () => {
+      const selMonth = monthSelect.value;
+      document.getElementById('print-period-label').textContent = selMonth === 'all'
+        ? "Kỳ báo cáo: Tất cả các tháng"
+        : `Kỳ báo cáo: ${formatMonthName(selMonth)} (${selMonth})`;
+      document.getElementById('print-generated-at').textContent = `Ngày in: ${new Date().toLocaleString('vi-VN')}`;
+      window.print();
+    });
+
+    async function loadLedger() {
+      try {
+        const snap = await getDocs(collection(db, REVENUE_COLLECTION));
+        records = snap.docs
+          .map((d) => {
+            const data = d.data();
+            const completedAt = Number(data.completedAt || data.orderCreatedAt || Date.now());
+            const items = Array.isArray(data.items) ? data.items : [];
+            const qty = items.reduce((s, it) => s + Number(it.qty || 0), 0);
+            return {
+              id: d.id,
+              orderId: data.orderId || d.id,
+              orderCode: data.orderCode || `#${String(d.id).slice(0, 8).toUpperCase()}`,
+              customerName: data.customerName || '',
+              phone: data.phone || '',
+              amount: Number(data.amount || 0),
+              paymentMethod: data.paymentMethod || 'COD',
+              itemsCount: Number(data.itemsCount ?? qty),
+              itemsSummary: data.itemsSummary || items.map((i) => `${i.name} x${i.qty}`).join(', '),
+              completedAt,
+              monthKey: (data.monthKey || monthKeyFromMs(completedAt)).trim()
+            };
+          })
+          .sort((a, b) => b.completedAt - a.completedAt);
+
+        populateMonths();
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        document.getElementById('ledger-detail-tbody').innerHTML =
+          `<tr><td colspan="7" style="text-align:center; padding:20px; color:#dc2626;">Không thể tải dữ liệu từ ${REVENUE_COLLECTION}.</td></tr>`;
+      }
+    }
+
+    function populateMonths() {
+      const prev = monthSelect.value || 'all';
+      const months = Array.from(new Set(records.map((r) => r.monthKey))).sort((a, b) => b.localeCompare(a));
+      monthSelect.innerHTML = [
+        `<option value="all">Tất cả các tháng</option>`,
+        ...months.map((m) => `<option value="${m}">${formatMonthName(m)} (${m})</option>`)
+      ].join('');
+      monthSelect.value = months.includes(prev) ? prev : 'all';
+    }
+
+    function getFilteredRecords() {
+      const mFilter = monthSelect.value;
+      const pFilter = paymentSelect.value;
+      const kw = searchInput.value.trim().toLowerCase();
+
+      return records.filter((r) => {
+        const matchMonth = mFilter === 'all' || r.monthKey === mFilter;
+        const matchPay = pFilter === 'all' || r.paymentMethod === pFilter;
+        const matchKw = !kw
+          || r.orderCode.toLowerCase().includes(kw)
+          || r.customerName.toLowerCase().includes(kw)
+          || r.phone.toLowerCase().includes(kw)
+          || r.itemsSummary.toLowerCase().includes(kw);
+        return matchMonth && matchPay && matchKw;
+      });
+    }
+
+    function renderAll() {
+      const filtered = getFilteredRecords();
+
+      const totalOrders = filtered.length;
+      const totalItems = filtered.reduce((s, r) => s + r.itemsCount, 0);
+      const totalCod = filtered.filter((r) => r.paymentMethod !== 'QR').reduce((s, r) => s + r.amount, 0);
+      const totalQr = filtered.filter((r) => r.paymentMethod === 'QR').reduce((s, r) => s + r.amount, 0);
+      const totalAll = filtered.reduce((s, r) => s + r.amount, 0);
+
+      document.getElementById('sum-orders').textContent = totalOrders;
+      document.getElementById('sum-items').textContent = totalItems;
+      document.getElementById('sum-cod').textContent = formatVND(totalCod);
+      document.getElementById('sum-qr').textContent = formatVND(totalQr);
+      document.getElementById('sum-total').textContent = formatVND(totalAll);
+      document.getElementById('detail-count-label').textContent = `${filtered.length} giao dịch`;
+
+      // Bảng tổng hợp theo tháng (tính trên toàn bộ records để dễ bấm chọn tháng)
+      const monthMap = new Map();
+      records.forEach((r) => {
+        const cur = monthMap.get(r.monthKey) || { monthKey: r.monthKey, orders: 0, items: 0, cod: 0, qr: 0, total: 0 };
+        cur.orders += 1;
+        cur.items += r.itemsCount;
+        if (r.paymentMethod === 'QR') cur.qr += r.amount;
+        else cur.cod += r.amount;
+        cur.total += r.amount;
+        monthMap.set(r.monthKey, cur);
+      });
+
+      const monthRows = Array.from(monthMap.values()).sort((a, b) => b.monthKey.localeCompare(a.monthKey));
+      const monthTbody = document.getElementById('month-summary-tbody');
+      if (!monthRows.length) {
+        monthTbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--muted);">Chưa có dữ liệu doanh thu hoàn tất.</td></tr>`;
+      } else {
+        monthTbody.innerHTML = monthRows.map((m) => {
+          const activeStyle = monthSelect.value === m.monthKey ? 'background:#fef9c3;' : 'cursor:pointer;';
+          return `
+            <tr style="${activeStyle}" onclick="selectMonthFilter('${m.monthKey}')">
+              <td><strong>${formatMonthName(m.monthKey)}</strong> <small style="color:var(--muted);">(${m.monthKey})</small></td>
+              <td style="text-align:center;">${m.orders}</td>
+              <td style="text-align:center;">${m.items}</td>
+              <td style="text-align:right;">${formatVND(m.cod)}</td>
+              <td style="text-align:right;">${formatVND(m.qr)}</td>
+              <td style="text-align:right;"><strong style="color:#15803d;">${formatVND(m.total)}</strong></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Bảng chi tiết từng đơn
+      const detailTbody = document.getElementById('ledger-detail-tbody');
+      const detailTfoot = document.getElementById('ledger-detail-tfoot');
+
+      if (!filtered.length) {
+        detailTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--muted);">Không có giao dịch nào khớp bộ lọc.</td></tr>`;
+        detailTfoot.innerHTML = '';
+        return;
+      }
+
+      detailTbody.innerHTML = filtered.map((r, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${r.orderCode}</strong></td>
+          <td>${new Date(r.completedAt).toLocaleString('vi-VN')}</td>
+          <td><strong>${r.customerName}</strong><br><small style="color:var(--muted);">${r.phone}</small></td>
+          <td>${r.itemsSummary}</td>
+          <td>${r.paymentMethod === 'QR' ? 'Chuyển khoản' : 'COD'}</td>
+          <td style="text-align:right;"><strong>${formatVND(r.amount)}</strong></td>
+        </tr>
+      `).join('');
+
+      detailTfoot.innerHTML = `
+        <tr>
+          <td colspan="5"><strong>Tổng cộng kỳ báo cáo</strong></td>
+          <td><strong>${totalItems} SP</strong></td>
+          <td style="text-align:right; color:#15803d; font-size:0.95rem;">${formatVND(totalAll)}</td>
+        </tr>
+      `;
+    }
+
+    window.selectMonthFilter = (key) => {
+      monthSelect.value = monthSelect.value === key ? 'all' : key;
+      renderAll();
+    };
+
+    [monthSelect, paymentSelect, searchInput].forEach((el) => {
+      el.addEventListener('input', renderAll);
+      el.addEventListener('change', renderAll);
+    });
+  </script>
+</body>
+</html>
