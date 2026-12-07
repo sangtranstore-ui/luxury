@@ -68,6 +68,25 @@ body {
 .nav-links a.active {
   color: var(--accent);
 }
+.nav-home {
+  display: flex;
+  gap: 22px;
+  list-style: none;
+}
+
+.nav-home a {
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 500;
+  font-size: 0.92rem;
+  transition: color 0.2s;
+  white-space: nowrap;
+}
+
+.nav-home a:hover,
+.nav-home a.active {
+  color: var(--accent);
+}
 
 /* Icon Giỏ hàng */
 .cart-btn {
@@ -482,6 +501,11 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
+/* Mặc định ẩn trên PC và màn hình lớn */
+.nav-home {
+  display: none;
+}
+
 
 /* Responsive */
 @media (max-width: 860px) {
@@ -498,7 +522,25 @@ body {
   .nav-links {
     display: none;
   }
+  .nav-home {
+    display: none;
+  }
   .product-info {
     padding: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .nav-home {
+    display: flex;
+    justify-content: space-between; /* Căn đều khoảng cách giữa 3 tab (có thể đổi thành space-around hoặc center) */
+    align-items: center; /* Căn giữa các tab theo chiều dọc */
+    gap: 25px; /* Tạo khoảng hở nhỏ giữa các tab */
+  }
+
+  /* Tùy chọn: Giúp 3 tab chia đều chiều rộng màn hình bằng nhau (mỗi tab 1/3) */
+  .nav-home > * {
+    flex: 1;
+    text-align: center;
   }
 }

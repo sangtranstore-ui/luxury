@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Báo Cáo Doanh Thu Hàng Tháng | LUXURY STORE</title>
+  <title>Báo Cáo Doanh Thu Hàng Tháng (A4) | LUXURY STORE</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23111'/><text x='50' y='68' font-size='54' font-weight='bold' font-family='sans-serif' fill='%23c59d5f' text-anchor='middle'>TS</text></svg>">
   <style>
     :root {
@@ -215,7 +215,7 @@
         <small style="color:#d1d5db;">Đồng bộ & xem chi tiết giao dịch từ kho hoàn tất fashion_revenue_ledger</small>
       </div>
       <div class="topbar-links">
-        <a href="don-hang.html">← Quản lý & in đơn hàng</a>
+        <a href="don-hang.html">← Quản lý & in đơn</a>
         <a href="admin.html">Quản trị shop</a>
         <button type="button" id="sync-done-orders-btn" class="btn btn-sync">Đồng bộ đơn Hoàn tất cũ</button>
         <button type="button" id="refresh-btn" class="btn btn-accent">Tải lại</button>
@@ -237,7 +237,7 @@
           <select id="filter-payment" style="width:100%; margin-top:4px;">
             <option value="all">Tất cả hình thức</option>
             <option value="COD">COD (Nhận hàng)</option>
-            <option value="QR">Chuyển khoản</option>
+            <option value="QR">Chuyển khoản QR</option>
           </select>
         </div>
         <div>
@@ -270,7 +270,7 @@
         <div class="stat-value" id="sum-cod">0₫</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Doanh thu Chuyển khoản</div>
+        <div class="stat-label">Doanh thu Chuyển khoản QR</div>
         <div class="stat-value" id="sum-qr">0₫</div>
       </div>
       <div class="stat-card">
@@ -292,7 +292,7 @@
               <th style="text-align:center;">Số Đơn</th>
               <th style="text-align:center;">Số SP</th>
               <th style="text-align:right;">COD</th>
-              <th style="text-align:right;">Chuyển Khoản</th>
+              <th style="text-align:right;">Chuyển Khoản QR</th>
               <th style="text-align:right;">Tổng Doanh Thu</th>
             </tr>
           </thead>
@@ -571,7 +571,7 @@
           <td>${new Date(r.completedAt).toLocaleString('vi-VN')}</td>
           <td><strong>${r.customerName}</strong><br><small style="color:var(--muted);">${r.phone}</small></td>
           <td>${r.itemsSummary}</td>
-          <td>${r.paymentMethod === 'QR' ? 'Chuyển khoản' : 'COD'}</td>
+          <td>${r.paymentMethod === 'QR' ? 'Chuyển khoản QR' : 'COD'}</td>
           <td style="text-align:right;"><strong>${formatVND(r.amount)}</strong></td>
         </tr>
       `).join('');

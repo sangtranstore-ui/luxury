@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Quản Lý & In Đơn Hàng | LUXURY STORE</title>
-
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23111'/><text x='50' y='68' font-size='54' font-weight='bold' font-family='sans-serif' fill='%23c59d5f' text-anchor='middle'>TS</text></svg>">
   <style>
     :root {
@@ -197,37 +196,6 @@
       text-decoration: none; border-radius: var(--radius); font-weight: 600; transition: 0.2s;
     }
     .btn-gold:hover { opacity: 0.92; }
-    .btn-gold a {
-  color: #ffffff; /* Hoặc dùng: color: white; */
-  text-decoration: none; /* Tùy chọn: Bỏ dấu gạch chân mặc định của link */
-}
-
-/* Giữ nguyên màu trắng khi người dùng di chuột qua (hover) hoặc đã bấm vào (visited) */
-.btn-gold a:hover,
-.btn-gold a:visited {
-  color: #ffffff;
-}
-/* Tạo khung nút và bo tròn */
-.btn-gold {
-  display: inline-block; /* Giúp nút co giãn vừa vặn theo độ dài chữ */
-  background-color: #d4af37; /* Màu nền vàng (bạn có thể đổi mã màu tùy ý) */
-  padding: 6px 24px; /* Tạo khoảng cách đệm bên trong nút */
-  border-radius: 30px; /* Bo tròn hoàn toàn 2 đầu (đổi thành 8px nếu chỉ muốn bo nhẹ 4 góc) */
-}
-
-/* Chữ màu trắng bên trong */
-.btn-gold a {
-  color: #ffffff;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.btn-gold a:hover,
-.btn-gold a:visited {
-  color: #ffffff;
-}
-
-
 
     @page {
       size: A5 portrait;
@@ -287,7 +255,7 @@
     <header class="topbar">
       <div>
         <h3>QUẢN LÝ & IN ĐƠN HÀNG</h3>
-        <small style="color:#d1d5db;">Theo dõi trạng thái đơn, kho doanh thu hoàn tất & in phiếu giao hàng</small>
+        <small style="color:#d1d5db;">Theo dõi trạng thái đơn, kho doanh thu hoàn tất & in phiếu giao hàng A5</small>
       </div>
       <div class="topbar-links">
         <a href="admin.html">← Quản lý sản phẩm & banner</a>
@@ -344,7 +312,7 @@
               <th style="text-align:center;">Số Đơn Hoàn Tất</th>
               <th style="text-align:center;">Số Sản Phẩm</th>
               <th style="text-align:right;">Tiền COD</th>
-              <th style="text-align:right;">Chuyển Khoản</th>
+              <th style="text-align:right;">Chuyển Khoản QR</th>
               <th style="text-align:right;">Tổng Doanh Thu Tháng</th>
               <th>Xem Đơn</th>
             </tr>
@@ -370,7 +338,7 @@
         <select id="filter-payment">
           <option value="all">Mọi hình thức thanh toán</option>
           <option value="COD">COD (Nhận hàng)</option>
-          <option value="QR">Chuyển khoản</option>
+          <option value="QR">Chuyển khoản QR</option>
         </select>
       </div>
 
@@ -685,7 +653,7 @@
             </td>
             <td>${itemsHtml}</td>
             <td><strong style="color:var(--accent);">${formatVND(o.totalAmount)}</strong></td>
-            <td>${o.paymentMethod === 'QR' ? 'Chuyển khoản' : 'COD'}</td>
+            <td>${o.paymentMethod === 'QR' ? 'Chuyển khoản QR' : 'COD'}</td>
             <td>
               <select class="status-select" onchange="changeOrderStatus('${o.id}', this.value)">
                 <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Chờ xác nhận</option>
@@ -746,7 +714,13 @@
 
       const shortCode = `#${order.id.slice(0, 8).toUpperCase()}`;
       const dateStr = order.createdAt ? new Date(order.createdAt).toLocaleString('vi-VN') : '';
-      const paymentText = order.paymentMethod === 'QR' ? 'Chuyển khoản' : 'Thu hộ COD';
+      const isQrPaid = order.paymentMethod === 'QR';
+      const totalAmount = Number(order.totalAmount || 0);
+      const shipperCollectAmount = isQrPaid ? 0 : totalAmount;
+      const paymentText = isQrPaid ? 'Chuyển khoản QR (100%)' : 'Thu hộ COD';
+      const shipperNote = isQrPaid
+        ? 'Đã thanh toán 100% chuyển khoản — Không thu tiền shipper'
+        : 'Shipper thu tiền mặt khi giao hàng';
       const statusText = STATUS_LABELS[order.status] || order.status;
       const emailHtml = order.customerEmail ? `<div>Email: ${order.customerEmail}</div>` : '';
       const noteHtml = shopInfo.invoiceNote
@@ -815,9 +789,16 @@
           <tbody>${rowsHtml}</tbody>
         </table>
 
-        <div class="invoice-total-box">
-          <span>TT: <strong>${paymentText}</strong></span>
-          <span>Tổng cộng: <strong style="font-size:0.98rem;">${formatVND(order.totalAmount)}</strong></span>
+        <div class="invoice-total-box" style="display:block;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span>TT: <strong>${paymentText}</strong></span>
+            <span>Tổng giá trị đơn: <strong style="font-size:0.95rem;">${formatVND(totalAmount)}</strong></span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 8px; background:#f3f4f6; border:1px solid #111; border-radius:4px;">
+            <span><strong>Thu hộ shipper:</strong></span>
+            <strong style="font-size:1rem;">${formatVND(shipperCollectAmount)}</strong>
+          </div>
+          <div style="margin-top:4px; font-size:0.72rem; color:#374151;">${shipperNote}</div>
         </div>
         ${noteHtml}
       `;
