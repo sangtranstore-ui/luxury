@@ -86,6 +86,61 @@
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; font-size: 0.9rem; }
     th { background: #fafafa; font-weight: 600; }
+    @media (max-width: 768px) {
+      #login-screen {
+        margin: 32px 12px;
+        padding: 20px 16px;
+      }
+      #admin-dashboard {
+        padding: 10px;
+      }
+      .topbar {
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+      .topbar h3 {
+        font-size: 0.92rem;
+        line-height: 1.35;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .tab-btn {
+        justify-content: center;
+        text-align: center;
+        padding: 9px 10px;
+        font-size: 0.8rem;
+        line-height: 1.25;
+        width: 100%;
+      }
+      .card {
+        padding: 14px;
+        margin-bottom: 14px;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      #new-cat-url {
+        width: 100%;
+        min-width: 0 !important;
+      }
+      #add-category-btn,
+      #cancel-cat-edit-btn {
+        width: 100%;
+      }
+      #admin-search,
+      #member-search {
+        width: 100% !important;
+      }
+      th, td {
+        padding: 9px 8px;
+        font-size: 0.82rem;
+      }
+    }
   </style>
 </head>
 <body>
