@@ -197,6 +197,94 @@
     }
     .btn-gold:hover { opacity: 0.92; }
 
+    .btn-baocao a {
+  display: inline-block;
+  background-color: #1b5e20; /* Màu nền xanh lá đậm */
+  color: #ffffff;            /* Màu chữ trắng */
+  text-decoration: none;     /* Bỏ gạch chân mặc định của thẻ a */
+  padding: 10px 20px;        /* Khoảng cách lề bên trong nút */
+  border-radius: 8px;        /* Bo tròn 4 góc */
+  font-weight: 600;          /* Chữ in đậm nhẹ cho dễ đọc */
+  font-family: Arial, sans-serif;
+  transition: background-color 0.3s ease; /* Hiệu ứng chuyển màu mượt */
+}
+
+/* Hiệu ứng khi di chuột vào nút */
+.btn-baocao a:hover {
+  background-color: #144618; /* Xanh đậm hơn một chút khi hover */
+}
+.nav-top-row,
+    .nav-bottom-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-baocao-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #1b5e20;
+      color: #ffffff !important;
+      text-decoration: none !important;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: background-color 0.25s ease;
+    }
+
+    .btn-baocao-link:hover {
+      background-color: #144618;
+    }
+
+    @media (max-width: 768px) {
+      #orders-app {
+        padding: 10px;
+      }
+      .topbar {
+        padding: 12px;
+        gap: 10px;
+      }
+      .topbar-links {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .nav-top-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 12px;
+        padding-bottom: 2px;
+      }
+      .nav-top-row::-webkit-scrollbar {
+        display: none;
+      }
+      .nav-top-row a {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 0.84rem;
+      }
+      .nav-bottom-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .nav-bottom-row .btn,
+      .nav-bottom-row .btn-baocao-link {
+        width: 100%;
+        padding: 8px 6px;
+        font-size: 0.78rem;
+        text-align: center;
+        white-space: nowrap;
+      }
+    }
+
+
     @page {
       size: A5 portrait;
       margin: 6mm;
@@ -229,6 +317,8 @@
         display: none !important;
       }
     }
+
+   
   </style>
 </head>
 <body>
@@ -255,18 +345,21 @@
     <header class="topbar">
       <div>
         <h3>QUẢN LÝ & IN ĐƠN HÀNG</h3>
-        <small style="color:#d1d5db;">Theo dõi trạng thái đơn, kho doanh thu hoàn tất & in phiếu giao hàng A5</small>
+        <small style="color:#d1d5db;">Theo dõi trạng thái đơn, kho doanh thu hoàn tất & in phiếu giao hàng</small>
       </div>
       <div class="topbar-links">
-        <a href="admin.html">← Quản lý sản phẩm & banner</a>
-        <a href="https://console.firebase.google.com/project/quan-ly-ban-hang-cfec8/firestore/databases/-default-/data/~2Ffashion_revenue_ledger" target="_blank" rel="noopener">Kho Doanh Thu ↗</a>
-        <a href="index.html" target="_blank">Xem shop ↗</a>
-
-      
-        <button type="button" id="refresh-btn" class="btn btn-accent">Tải lại</button>
-        <button type="button" id="logout-btn" class="btn btn-danger">Đăng xuất</button>
+        <div class="nav-top-row">
+          <a href="admin.html">← Quản lý sản phẩm & banner</a>
+          <a href="https://console.firebase.google.com/project/quan-ly-ban-hang-cfec8/firestore/databases/-default-/data/~2Ffashion_revenue_ledger" target="_blank" rel="noopener">Kho Doanh Thu ↗</a>
+          <a href="index.html" target="_blank">Xem shop ↗</a>
         </div>
-        <div class="btn-gold"><a href="bao-cao-doanh-thu.html">Báo cáo doanh thu</a></div>
+        <div class="nav-bottom-row">
+          <button type="button" id="refresh-btn" class="btn btn-accent">Tải lại</button>
+          <button type="button" id="logout-btn" class="btn btn-danger">Đăng xuất</button>
+          <a href="bao-cao-doanh-thu.html" class="btn-baocao-link">Báo cáo doanh thu</a>
+        </div>
+      </div>
+        
        
     </header>
 

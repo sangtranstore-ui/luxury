@@ -142,6 +142,62 @@
       font-size: 0.86rem;
     }
 
+    .nav-top-row,
+    .nav-bottom-row,
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 768px) {
+      #report-app {
+        padding: 10px;
+      }
+      .topbar {
+        padding: 12px;
+        gap: 10px;
+      }
+      .topbar-links {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .nav-top-row {
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .nav-top-row a {
+        font-size: 0.78rem;
+        white-space: nowrap;
+      }
+      .top-actions {
+        flex-wrap: nowrap;
+        gap: 6px;
+        margin-left: auto;
+      }
+      .top-actions .btn {
+        padding: 6px 9px;
+        font-size: 0.76rem;
+        white-space: nowrap;
+      }
+      .nav-bottom-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .nav-bottom-row .btn {
+        width: 100%;
+        padding: 8px 6px;
+        font-size: 0.78rem;
+        text-align: center;
+        white-space: nowrap;
+      }
+    }
+
     @page {
       size: A4 portrait;
       margin: 10mm;
@@ -215,12 +271,18 @@
         <small style="color:#d1d5db;">Đồng bộ & xem chi tiết giao dịch từ kho hoàn tất fashion_revenue_ledger</small>
       </div>
       <div class="topbar-links">
-        <a href="don-hang.html">← Quản lý & in đơn</a>
-        <a href="admin.html">Quản trị shop</a>
-        <button type="button" id="sync-done-orders-btn" class="btn btn-sync">Đồng bộ đơn Hoàn tất cũ</button>
-        <button type="button" id="refresh-btn" class="btn btn-accent">Tải lại</button>
-        <button type="button" id="print-a4-btn" class="btn btn-print">🖨️ In Báo Cáo</button>
-        <button type="button" id="logout-btn" class="btn btn-danger">Đăng xuất</button>
+        <div class="nav-top-row">
+          <a href="don-hang.html">← Quản lý & in đơn</a>
+          <a href="admin.html">Quản trị shop</a>
+          <div class="top-actions">
+            <button type="button" id="refresh-btn" class="btn btn-accent">Tải lại</button>
+            <button type="button" id="logout-btn" class="btn btn-danger">Đăng xuất</button>
+          </div>
+        </div>
+        <div class="nav-bottom-row">
+          <button type="button" id="sync-done-orders-btn" class="btn btn-sync">Đồng bộ đơn Hoàn tất cũ</button>
+          <button type="button" id="print-a4-btn" class="btn btn-print">🖨️ In Báo Cáo</button>
+        </div>
       </div>
     </header>
 
