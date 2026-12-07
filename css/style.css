@@ -506,6 +506,95 @@ body {
   display: none;
 }
 
+/* Footer đơn giản PC & Mobile */
+.site-footer {
+  background: var(--primary);
+  color: #e5e7eb;
+  margin-top: 48px;
+  border-top: 2px solid var(--accent);
+  font-size: 0.9rem;
+}
+
+.footer-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px 20px 24px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 24px;
+}
+
+.footer-brand {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.footer-desc {
+  color: #9ca3af;
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.footer-heading {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer-links a {
+  color: #d1d5db;
+  text-decoration: none;
+  font-size: 0.86rem;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+}
+
+.footer-contact-line {
+  font-size: 0.86rem;
+  color: #d1d5db;
+  margin-bottom: 6px;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 14px 20px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+@media (max-width: 768px) {
+  .site-footer {
+    margin-top: 32px;
+  }
+  .footer-inner {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 24px 16px 18px;
+  }
+  .footer-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+}
+
 
 /* Responsive */
 @media (max-width: 860px) {
@@ -542,5 +631,62 @@ body {
   .nav-home > * {
     flex: 1;
     text-align: center;
+  }
+}
+@media (max-width: 768px) {
+  .navbar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+
+  .logo {
+    order: 1;
+    font-size: 1.15rem;
+    letter-spacing: 1.2px;
+  }
+
+  .cart-btn {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .nav-home {
+    order: 3;
+    flex-basis: 100%;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .nav-home > * {
+    flex: 1;
+    text-align: center;
+  }
+
+  .nav-home a {
+    display: block;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--bg-light);
+    color: var(--primary);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav-home a:hover,
+  .nav-home a.active {
+    background: var(--primary);
+    color: #fff;
   }
 }

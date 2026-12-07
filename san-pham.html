@@ -52,6 +52,7 @@
     </ul>
     <ul class="nav-home">
        <li><a href="index.html">Trang chủ</a></li>
+       <li><a href="san-pham.html">Tất cả Sản phẩm</a></li>
       <li><a href="admin.html" target="_blank" rel="noopener">Admin</a></li>
     </ul>
 
@@ -93,6 +94,56 @@
     <div class="result-meta" id="result-count">Đang tải sản phẩm...</div>
     <div class="product-grid" id="product-grid"></div>
   </main>
+     <footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-brand" id="footer-store-name">LUXURY STORE</div>
+      <p class="footer-desc" id="footer-store-desc">
+        Thời trang, giày dép, túi xách, nước hoa và đồng hồ chính hãng. Đặt hàng nhanh, giao hàng tận nơi.
+      </p>
+    </div>
+
+    <div>
+      <div class="footer-heading">Danh Mục Nhanh</div>
+      <ul class="footer-links">
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="san-pham.html">Tất cả sản phẩm</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <div class="footer-heading">Liên Hệ</div>
+      <div class="footer-contact-line" id="footer-phone">Hotline: Đang cập nhật</div>
+      <div class="footer-contact-line" id="footer-address">Địa chỉ: Đang cập nhật</div>
+    </div>
+  </div>
+  <div class="footer-bottom" id="footer-copyright">
+    © 2026 LUXURY STORE. All rights reserved.
+  </div>
+</footer>
+
+<script type="module">
+  import { db } from './js/firebase-config.js';
+  import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  try {
+    const snap = await getDoc(doc(db, 'fashion_store_settings', 'main'));
+    if (snap.exists()) {
+      const cfg = snap.data();
+      const name = (cfg.storeName || 'LUXURY STORE').trim();
+      document.getElementById('footer-store-name').textContent = name;
+      document.getElementById('footer-copyright').textContent = `© ${new Date().getFullYear()} ${name}. All rights reserved.`;
+      if (cfg.phone) {
+        document.getElementById('footer-phone').textContent = `Hotline: ${cfg.phone.trim()}`;
+      }
+      if (cfg.address) {
+        document.getElementById('footer-address').textContent = `Địa chỉ: ${cfg.address.trim()}`;
+      }
+    }
+  } catch (err) {
+    console.warn("Không tải được cấu hình footer:", err);
+  }
+</script>
 
   <script src="js/cart.js"></script>
   <script type="module">
