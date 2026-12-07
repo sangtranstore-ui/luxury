@@ -184,63 +184,7 @@
       }
     }
 
-
-
-/*---------------------------------------------*/
-    @media (max-width: 768px) {
-      #report-app {
-        padding: 10px;
-      }
-      .topbar {
-        padding: 12px;
-        gap: 10px;
-      }
-      .topbar-links {
-        width: 100%;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 8px;
-      }
-      .nav-top-row {
-        flex-wrap: nowrap;
-        justify-content: space-between;
-        gap: 6px;
-      }
-      .nav-top-row a {
-        font-size: 0.78rem;
-        white-space: nowrap;
-      }
-      .top-actions {
-        flex-wrap: nowrap;
-        gap: 6px;
-        margin-left: auto;
-      }
-      .top-actions .btn {
-        padding: 6px 9px;
-        font-size: 0.76rem;
-        white-space: nowrap;
-      }
-      .nav-bottom-row {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-      .nav-bottom-row .btn {
-        width: 100%;
-        padding: 8px 6px;
-        font-size: 0.78rem;
-        text-align: center;
-        white-space: nowrap;
-      }
-    }
-
-
-
-
-
-
-
-    html, body {
+html, body {
       max-width: 100%;
       overflow-x: hidden;
     }
@@ -286,7 +230,6 @@
         padding: 12px;
         gap: 10px;
         max-width: 100%;
-        overflow: hidden;
       }
       .topbar h3 {
         font-size: 1rem;
@@ -324,6 +267,7 @@
         gap: 6px;
       }
       .nav-bottom-row .btn {
+        display: inline-block;
         width: 100%;
         min-width: 0;
         padding: 8px 6px;
@@ -334,6 +278,8 @@
         text-overflow: ellipsis;
       }
     }
+
+
 
     @page {
       size: A4 portrait;
